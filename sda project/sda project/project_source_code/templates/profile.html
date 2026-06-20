@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Profile - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1>👤 My Profile</h1>
+    <p class="text-muted">Manage your account settings</p>
+</div>
+
+<div class="dashboard-grid-even">
+    <!-- Profile Card -->
+    <div class="card animate-slide-up">
+        <div class="patient-info-card"
+            style="margin: -1.75rem -1.75rem 1.5rem; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+            <div class="patient-avatar" style="width: 80px; height: 80px; font-size: 2rem;">
+                {{ current_user.username[0].upper() }}
+            </div>
+            <div class="patient-details">
+                <h4 style="color: var(--dark); font-size: 1.5rem;">{{ current_user.username }}</h4>
+                <p style="margin: 0; color: var(--gray-600);">
+                    <span class="badge badge-primary">{{ current_user.role }}</span>
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('core.profile') }}">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                <span class="form-text">Username cannot be changed</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" class="form-control" name="password"
+                    placeholder="Enter new password (leave blank to keep current)">
+                <span class="form-text">Leave blank to keep your current password</span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" name="age" value="{{ current_user.age or '' }}"
+                            placeholder="Your age" min="1" max="120">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select class="form-control" name="gender">
+                            <option value="">Select gender</option>
+                            <option value="Male" {% if current_user.gender=='Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if current_user.gender=='Female' %}selected{% endif %}>Female
+                            </option>
+                            <option value="Other" {% if current_user.gender=='Other' %}selected{% endif %}>Other
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Save Changes
+            </button>
+        </form>
+    </div>
+
+    <!-- Account Info -->
+    <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon">📊</span>
+                Account Information
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <div class="text-muted" style="font-size: 0.85rem;">Account ID</div>
+                <div class="font-bold">#{{ current_user.id }}</div>
+            </div>
+
+            <div class="mb-3">
+                <div class="text-muted" style="font-size: 0.85rem;">Role</div>
+                <div>
+                    {% if current_user.role == 'Admin' %}
+                    <span class="badge badge-secondary">⚙️ Administrator</span>
+                    {% elif current_user.role == 'Doctor' %}
+                    <span class="badge badge-primary">🩺 Doctor</span>
+                    {% elif current_user.role == 'LabTech' %}
+                    <span class="badge" style="background: var(--info-light); color: #155e75;">🔬 Lab Technician</span>
+                    {% else %}
+                    <span class="badge badge-success">👤 Patient</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if current_user.age %}
+            <div class="mb-3">
+                <div class="text-muted" style="font-size: 0.85rem;">Age</div>
+                <div class="font-bold">{{ current_user.age }} years</div>
+            </div>
+            {% endif %}
+
+            {% if current_user.gender %}
+            <div class="mb-0">
+                <div class="text-muted" style="font-size: 0.85rem;">Gender</div>
+                <div class="font-bold">{{ current_user.gender }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card animate-slide-up mt-3" style="animation-delay: 0.2s;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">⚡</span>
+            Quick Actions
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-actions">
+            <a href="{{ url_for('core.dashboard_redirect') }}" class="quick-action-btn">
+                <span class="icon">📊</span>
+                <span class="label">Go to Dashboard</span>
+            </a>
+            <a href="{{ url_for('core.notifications') }}" class="quick-action-btn">
+                <span class="icon">🔔</span>
+                <span class="label">View Notifications</span>
+            </a>
+            <a href="{{ url_for('core.logout') }}" class="quick-action-btn" style="border-color: var(--danger);">
+                <span class="icon">🚪</span>
+                <span class="label" style="color: var(--danger);">Logout</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

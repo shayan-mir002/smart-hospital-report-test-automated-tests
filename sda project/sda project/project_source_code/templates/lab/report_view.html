@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+
+{% block title %}Test Report #{{ test_request.id }} - Lab Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="page-header mb-4 no-print">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <nav class="breadcrumb-nav">
+                    <a href="{{ url_for('lab.dashboard') }}">Dashboard</a> /
+                    <a href="{{ url_for('lab.test_history') }}">History</a> /
+                    <span>Report #{{ test_request.id }}</span>
+                </nav>
+                <h1>📄 Test Report</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <button onclick="window.print()" class="btn btn-outline-primary">
+                    🖨️ Print
+                </button>
+                <a href="{{ url_for('lab.download_report_pdf', request_id=test_request.id) }}" class="btn btn-primary"
+                    target="_blank">
+                    📥 Download PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Content -->
+    <div class="card report-card">
+        <!-- Hospital Header -->
+        <div class="report-header text-center">
+            <h2 class="hospital-name">🏥 Smart Hospital</h2>
+            <p class="hospital-subtitle">Medical Laboratory Report</p>
+            <div class="report-line"></div>
+        </div>
+
+        <div class="report-body">
+            <!-- Report Meta -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="report-section">
+                        <h4 class="section-title">Patient Information</h4>
+                        <table class="info-table">
+                            <tr>
+                                <td class="label">Patient Name:</td>
+                                <td class="value">{{ test_request.patient.username }}</td>
+                            </tr>
+                            {% if test_request.patient.age %}
+                            <tr>
+                                <td class="label">Age:</td>
+                                <td class="value">{{ test_request.patient.age }} years</td>
+                            </tr>
+                            {% endif %}
+                            {% if test_request.patient.gender %}
+                            <tr>
+                                <td class="label">Gender:</td>
+                                <td class="value">{{ test_request.patient.gender }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-section">
+                        <h4 class="section-title">Report Details</h4>
+                        <table class="info-table">
+                            <tr>
+                                <td class="label">Report ID:</td>
+                                <td class="value">#{{ test_request.id }}</td>
+                            </tr>
+                            <tr>
+                                <td class="label">Report Date:</td>
+                                <td class="value">{{ test_request.report_date.strftime('%B %d, %Y') if
+                                    test_request.report_date else 'N/A' }}</td>
+                            </tr>
+                            <tr>
+                                <td class="label">Referring Doctor:</td>
+                                <td class="value">Dr. {{ test_request.doctor.username }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test Details -->
+            <div class="report-section mb-4">
+                <h4 class="section-title">Test Information</h4>
+                <table class="info-table">
+                    <tr>
+                        <td class="label">Test Name:</td>
+                        <td class="value">{{ test_request.test_type.name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Laboratory:</td>
+                        <td class="value">{{ test_request.laboratory.name if test_request.laboratory else 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Request Date:</td>
+                        <td class="value">{{ test_request.request_date.strftime('%B %d, %Y') if
+                            test_request.request_date else 'N/A' }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Test Results -->
+            <div class="report-section mb-4">
+                <h4 class="section-title">Test Results</h4>
+                <div class="results-box">
+                    <pre class="results-text">{{ test_request.result or 'No results available' }}</pre>
+                </div>
+            </div>
+
+            <!-- Remarks -->
+            {% if test_request.remarks %}
+            <div class="report-section mb-4">
+                <h4 class="section-title">Remarks / Observations</h4>
+                <div class="remarks-box">
+                    <p>{{ test_request.remarks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Signature Section -->
+            <div class="report-section signatures mt-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="signature-block">
+                            <div class="signature-line"></div>
+                            <p class="signature-name">Lab Technician: {{ test_request.lab_tech.username if
+                                test_request.lab_tech else 'N/A' }}</p>
+                            <p class="signature-date">Date: {{ test_request.report_date.strftime('%B %d, %Y') if
+                                test_request.report_date else 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="signature-block text-right">
+                            <div class="signature-line"></div>
+                            <p class="signature-name">Verified By</p>
+                            <p class="signature-date">Laboratory Supervisor</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="report-footer text-center mt-4">
+                <p class="text-muted small">
+                    This is a computer-generated report from Smart Hospital Report Test Management System.<br>
+                    Generated on {{ test_request.report_date.strftime('%B %d, %Y at %H:%M') if test_request.report_date
+                    else 'N/A' }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .report-card {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .report-header {
+        margin-bottom: 2rem;
+    }
+
+    .hospital-name {
+        font-size: 1.75rem;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .hospital-subtitle {
+        color: var(--gray);
+        font-size: 1.1rem;
+    }
+
+    .report-line {
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--info));
+        margin: 1rem auto;
+        width: 200px;
+        border-radius: 2px;
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-size: 1rem;
+        font-weight: 600;
+        border-bottom: 2px solid var(--primary-light);
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .info-table {
+        width: 100%;
+    }
+
+    .info-table td {
+        padding: 0.4rem 0;
+    }
+
+    .info-table .label {
+        color: var(--gray);
+        width: 140px;
+    }
+
+    .info-table .value {
+        font-weight: 500;
+    }
+
+    .results-box {
+        background: var(--gray-lighter);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        border-left: 4px solid var(--primary);
+    }
+
+    .results-text {
+        margin: 0;
+        white-space: pre-wrap;
+        font-family: inherit;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .remarks-box {
+        background: #fef3c7;
+        border-radius: var(--radius);
+        padding: 1rem;
+        border-left: 4px solid var(--warning);
+    }
+
+    .remarks-box p {
+        margin: 0;
+    }
+
+    .signature-block {
+        margin-top: 2rem;
+    }
+
+    .signature-line {
+        border-bottom: 1px solid var(--dark);
+        width: 200px;
+        margin-bottom: 0.5rem;
+    }
+
+    .signature-name {
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+    }
+
+    .signature-date {
+        color: var(--gray);
+        font-size: 0.875rem;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-right .signature-line {
+        margin-left: auto;
+    }
+
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+
+        .report-card {
+            box-shadow: none;
+            border: none;
+        }
+
+        .navbar {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

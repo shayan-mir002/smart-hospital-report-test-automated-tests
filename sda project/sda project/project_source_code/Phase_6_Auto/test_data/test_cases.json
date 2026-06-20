@@ -1,0 +1,150 @@
+{
+  "_description": "Phase 6 test case definitions with expected outcomes",
+
+  "login": [
+    {
+      "id": "TC-LOGIN-001",
+      "name": "test_invalid_login_wrong_password",
+      "description": "Verify login fails with incorrect password",
+      "type": "negative",
+      "data_ref": "invalid_users.wrong_password"
+    },
+    {
+      "id": "TC-LOGIN-002",
+      "name": "test_invalid_login_nonexistent_user",
+      "description": "Verify login fails for non-existent username",
+      "type": "negative",
+      "data_ref": "invalid_users.nonexistent"
+    },
+    {
+      "id": "TC-LOGIN-003",
+      "name": "test_invalid_login_blank_fields",
+      "description": "Verify login fails with empty credentials",
+      "type": "negative",
+      "data_ref": "invalid_users.blank"
+    },
+    {
+      "id": "TC-LOGIN-004",
+      "name": "test_invalid_login_sql_injection",
+      "description": "Verify SQL injection attempt is rejected",
+      "type": "security",
+      "data_ref": "invalid_users.sql_injection"
+    },
+    {
+      "id": "TC-LOGIN-005",
+      "name": "test_valid_login_admin",
+      "description": "Verify admin can log in and reach /admin",
+      "type": "positive",
+      "data_ref": "valid_users.admin"
+    },
+    {
+      "id": "TC-LOGIN-006",
+      "name": "test_valid_login_doctor",
+      "description": "Verify doctor can log in and reach /doctor",
+      "type": "positive",
+      "data_ref": "valid_users.doctor"
+    },
+    {
+      "id": "TC-LOGIN-007",
+      "name": "test_valid_login_patient",
+      "description": "Verify patient can log in and reach /patient",
+      "type": "positive",
+      "data_ref": "valid_users.patient"
+    },
+    {
+      "id": "TC-LOGIN-008",
+      "name": "test_valid_login_labtech",
+      "description": "Verify lab technician can log in and reach /lab",
+      "type": "positive",
+      "data_ref": "valid_users.labtech"
+    }
+  ],
+
+  "payment": [
+    {
+      "id": "TC-PAY-001",
+      "name": "test_payment_sufficient_balance",
+      "description": "Verify payment succeeds with sufficient balance",
+      "type": "positive",
+      "params": {"patient_id": 1, "amount": 50.0, "balance": 200.0, "expected_message": "Payment successful"}
+    },
+    {
+      "id": "TC-PAY-002",
+      "name": "test_payment_insufficient_balance",
+      "description": "Verify payment fails when balance is too low",
+      "type": "negative",
+      "params": {"patient_id": 1, "amount": 500.0, "balance": 200.0, "expected_message": "Insufficient balance"}
+    },
+    {
+      "id": "TC-PAY-003",
+      "name": "test_payment_zero_amount",
+      "description": "Verify payment fails with zero amount",
+      "type": "negative",
+      "params": {"patient_id": 1, "amount": 0.0, "balance": 200.0, "expected_message": "Invalid payment amount"}
+    },
+    {
+      "id": "TC-PAY-004",
+      "name": "test_payment_negative_amount",
+      "description": "Verify payment fails with negative amount",
+      "type": "negative",
+      "params": {"patient_id": 1, "amount": -10.0, "balance": 200.0, "expected_message": "Invalid payment amount"}
+    }
+  ],
+
+  "registration": [
+    {
+      "id": "TC-REG-001",
+      "name": "test_register_new_patient",
+      "description": "Verify new patient can register successfully",
+      "type": "positive"
+    },
+    {
+      "id": "TC-REG-002",
+      "name": "test_register_duplicate_username",
+      "description": "Verify duplicate username is rejected",
+      "type": "negative"
+    },
+    {
+      "id": "TC-REG-003",
+      "name": "test_register_invalid_email",
+      "description": "Verify invalid email format is rejected",
+      "type": "negative"
+    },
+    {
+      "id": "TC-REG-004",
+      "name": "test_register_weak_password",
+      "description": "Verify weak/short password is rejected",
+      "type": "negative"
+    }
+  ],
+
+  "appointment": [
+    {
+      "id": "TC-APT-001",
+      "name": "test_doctor_appointment_booking",
+      "description": "Verify doctor can respond to a patient request",
+      "type": "positive"
+    },
+    {
+      "id": "TC-APT-002",
+      "name": "test_doctor_view_pending_requests",
+      "description": "Verify doctor dashboard shows pending requests",
+      "type": "positive"
+    }
+  ],
+
+  "lab": [
+    {
+      "id": "TC-LAB-001",
+      "name": "test_lab_test_assignment",
+      "description": "Verify lab can view and assign tests",
+      "type": "positive"
+    },
+    {
+      "id": "TC-LAB-002",
+      "name": "test_lab_complete_test",
+      "description": "Verify lab can complete a test with results",
+      "type": "positive"
+    }
+  ]
+}

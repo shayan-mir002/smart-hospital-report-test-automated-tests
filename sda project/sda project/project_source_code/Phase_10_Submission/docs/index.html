@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 10 — Final Submission: SHRTMS Automated Testing</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #1a1a2e; line-height: 1.7; }
+.container { max-width: 1100px; margin: 20px auto; padding: 0 20px; }
+.cover { background: linear-gradient(135deg, #1a237e, #3949ab); color: #fff; padding: 50px; border-radius: 14px; margin-bottom: 32px; text-align: center; }
+.cover h1 { font-size: 2.2rem; margin-bottom: 8px; }
+.cover h2 { font-size: 1.2rem; opacity: .9; font-weight: 400; }
+.cover .meta { margin-top: 20px; font-size: .9rem; opacity: .8; }
+.phase { background: #fff; border-radius: 12px; padding: 28px; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); border-left: 5px solid #1a237e; }
+.phase h2 { color: #1a237e; font-size: 1.3rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 2px solid #e8eaf6; display: flex; align-items: center; gap: 10px; }
+.phase h3 { color: #283593; font-size: 1.05rem; margin: 16px 0 8px; }
+.phase p, .phase li { font-size: .95rem; color: #444; }
+.phase ul, .phase ol { padding-left: 20px; margin: 8px 0; }
+.phase li { margin: 4px 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: .9rem; }
+th, td { border: 1px solid #ddd; padding: 10px 14px; text-align: left; }
+th { background: #e8eaf6; font-weight: 600; color: #1a237e; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .75rem; font-weight: 600; }
+.badge-pass { background: #e8f5e9; color: #2e7d32; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 600; margin: 2px; }
+.tag-blue { background: #e3f2fd; color: #1565c0; }
+.tag-green { background: #e8f5e9; color: #2e7d32; }
+.tag-orange { background: #fff3e0; color: #e65100; }
+.tag-purple { background: #f3e5f5; color: #6a1b9a; }
+.code { background: #1a1a2e; color: #e0e0e0; padding: 14px 18px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: .85rem; overflow-x: auto; margin: 12px 0; }
+.summary-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin: 16px 0; }
+.stat-card { background: #f5f7fa; border-radius: 10px; padding: 20px; text-align: center; }
+.stat-card .num { font-size: 2rem; font-weight: 700; }
+.stat-card .label { font-size: .8rem; color: #666; }
+.footer { text-align: center; color: #999; font-size: .85rem; padding: 40px 0; }
+@media (max-width: 768px) { .summary-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="cover">
+<h1>🏥 Smart Hospital Report Test Management System</h1>
+<h2>Automated Software Testing — Final Submission</h2>
+<div class="meta">
+<p><strong>Course:</strong> SE4343 Automated Software Testing</p>
+<p><strong>University:</strong> Capital University of Science &amp; Technology, Islamabad</p>
+<p><strong>Instructor:</strong> Mam Hafsa Ali</p>
+<p><strong>Students:</strong> Shayan Ahmed Mir (BSE233147) · Uzair Shahid (BSE233001) · Qasim Zahoor (BSE233121)</p>
+<p><strong>Date:</strong> Spring 2026</p>
+</div>
+</div>
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<div class="phase" style="border-left-color: #ff6f00;">
+<h2>📑 Table of Contents</h2>
+<ol>
+<li><strong>System Description</strong> — What was tested, key features, tech stack</li>
+<li><strong>Test Strategy</strong> — Types of testing used, tools selected</li>
+<li><strong>Test Cases</strong> — Complete list with IDs, descriptions, results</li>
+<li><strong>Oracle Design</strong> — How correctness was verified</li>
+<li><strong>Automation Code</strong> — Structure, modular design, where to find it</li>
+<li><strong>Results</strong> — Passed/Failed tests, observations, screenshots</li>
+<li><strong>Challenges &amp; Reflection</strong> — Issues faced, lessons learned</li>
+</ol>
+</div>
+
+<!-- ============ 1. SYSTEM DESCRIPTION ============ -->
+<div class="phase">
+<h2>1️⃣ System Description</h2>
+<p><strong>SHRTMS</strong> (Smart Hospital Report Test Management System) is a <strong>Python Flask</strong> web application that automates the lifecycle of medical diagnostic tests in a hospital environment. It connects four user roles — <strong>Admin, Doctor, Patient, Lab Technician</strong> — under a single integrated platform.</p>
+
+<h3>Key Features</h3>
+<ul>
+<li>Role-based authentication and dashboard access</li>
+<li>Patient registration, search, and medical history</li>
+<li>Test prescription with auto cost calculation</li>
+<li>Laboratory load balancing and capacity management</li>
+<li>Billing engine with duplicate payment prevention</li>
+<li>PDF report generation for completed tests</li>
+<li>Notification system for real-time alerts</li>
+</ul>
+
+<h3>Technology Stack</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th></tr>
+<tr><td>Backend</td><td>Python 3.12, Flask (MVC architecture)</td></tr>
+<tr><td>Database</td><td>SQLite via SQLAlchemy ORM</td></tr>
+<tr><td>Frontend</td><td>HTML5, CSS3, Jinja2 templates</td></tr>
+<tr><td>Security</td><td>Werkzeug password hashing, Flask-Login</td></tr>
+<tr><td>Testing</td><td>pytest, Selenium WebDriver, Selenium Grid</td></tr>
+</table>
+</div>
+
+<!-- ============ 2. TEST STRATEGY ============ -->
+<div class="phase">
+<h2>2️⃣ Test Strategy</h2>
+
+<h3>Test Levels</h3>
+<table>
+<tr><th>Level</th><th>Tool</th><th>What Was Tested</th></tr>
+<tr><td>Unit Testing</td><td>pytest</td><td>User module, TestType, Billing, Laboratory (32 tests)</td></tr>
+<tr><td>UI Testing</td><td>Selenium WebDriver</td><td>All 7 GUI test cases (TC-01 to TC-07)</td></tr>
+<tr><td>GUI Oracle Testing</td><td>pytest + Selenium</td><td>24 oracle-based tests across all modules</td></tr>
+<tr><td>End-to-End</td><td>Selenium</td><td>Complete workflows: login → search → prescribe → bill → lab</td></tr>
+<tr><td>Cross-Browser</td><td>Selenium Grid</td><td>Parallel execution on Chrome + Microsoft Edge</td></tr>
+<tr><td>CI/CD Pipeline</td><td>GitHub Actions + Jenkins</td><td>Automated execution on push, containerized testing</td></tr>
+</table>
+
+<h3>Test Types</h3>
+<table>
+<tr><th>Type</th><th>Examples</th></tr>
+<tr><td>Functional Testing</td><td>Login, patient search, billing, lab assignment</td></tr>
+<tr><td>Boundary Testing</td><td>Empty test list ($0.00), full lab capacity, zero-capacity lab</td></tr>
+<tr><td>Negative Testing</td><td>Invalid credentials, duplicate username, double payment</td></tr>
+<tr><td>Property-Based (Invariant)</td><td>Passwords always hashed, lab load ≤ capacity, paid bills locked</td></tr>
+<tr><td>State Validation</td><td>Login → dashboard, Payment → Paid, Assignment → load++</td></tr>
+</table>
+
+<h3>Tools Selected</h3>
+<table>
+<tr><th>Tool</th><th>Purpose</th><th>Rationale</th></tr>
+<tr><td>pytest</td><td>Unit + GUI testing</td><td>Industry standard for Python, compatible with Flask</td></tr>
+<tr><td>Selenium WebDriver</td><td>Browser automation</td><td>Cross-browser, mature ecosystem, Python bindings</td></tr>
+<tr><td>Selenium Grid</td><td>Parallel execution</td><td>Chrome + Edge simultaneous testing</td></tr>
+<tr><td>Selenium IDE</td><td>Record & Playback</td><td>Quick test capture without coding</td></tr>
+<tr><td>GitHub Actions</td><td>CI/CD</td><td>Free, integrated with GitHub, automa</td></tr>
+<tr><td>Docker</td><td>Containerization</td><td>Consistent test environment</td></tr>
+</table>
+</div>
+
+<!-- ============ 3. TEST CASES ============ -->
+<div class="phase">
+<h2>3️⃣ Test Cases</h2>
+
+<h3>3.1 Unit Test Cases — Assignment 3 (32 tests)</h3>
+<table>
+<tr><th>Module</th><th>ID</th><th>Description</th><th>Type</th><th>Result</th></tr>
+<tr><td rowspan="7">User</td><td>TC-U01</td><td>All JSON users inserted</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U02</td><td>Doctor role stored correctly</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U03</td><td>Patient role stored</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U04</td><td>Password stored as hash</td><td>Invariant</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U05</td><td>Wrong password fails</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U06</td><td>Duplicate username rejected</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-U07</td><td>All 4 roles present</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td rowspan="7">TestType</td><td>TC-T01</td><td>Available test returns True</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T02</td><td>Unavailable test blocked</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T03</td><td>Non-existent test ID</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T04</td><td>Blood + Urinalysis = $85</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T05</td><td>MRI single cost = $500</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T06</td><td>Empty list cost = $0</td><td>Boundary</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-T07</td><td>All 5 types seeded</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td rowspan="8">Billing</td><td>TC-B01</td><td>Credit card payment</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B02</td><td>Status → Paid after payment</td><td>State</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B03</td><td>Transaction date populated</td><td>State</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B04</td><td>Payment method stored</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B05</td><td>Duplicate payment rejected</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B06</td><td>Empty method rejected</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B07</td><td>Invalid billing ID</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-B08</td><td>Amount matches cost ($50)</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td rowspan="10">Lab</td><td>TC-L01</td><td>XML loads 3 labs</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L02</td><td>Central Lab capacity=5</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L03</td><td>Radiology Lab full</td><td>Boundary</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L04</td><td>Least-loaded lab assigned</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L05</td><td>Load increments after assign</td><td>State</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L06</td><td>Laboratory_id correctly set</td><td>Positive</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L07</td><td>Full lab never assigned</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L08</td><td>Zero-capacity lab excluded</td><td>Boundary</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L09</td><td>All full → graceful failure</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-L10</td><td>Invalid request ID</td><td>Negative</td><td><span class="badge badge-pass">PASS</span></td></tr>
+</table>
+
+<h3>3.2 GUI Test Cases — Assignment 4 (7 tests)</h3>
+<table>
+<tr><th>ID</th><th>Scenario</th><th>Oracle Check</th><th>Result</th></tr>
+<tr><td>TC-01</td><td>Login Page Load</td><td>Username, password, submit visible</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-02</td><td>Doctor Dashboard Access</td><td>URL contains /doctor</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-03</td><td>Patient Search</td><td>Body contains "patient"</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-04</td><td>Create Test Request</td><td>Form fields accept input</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-05</td><td>Submit Request</td><td>Success message displayed</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-06</td><td>Lab Dashboard</td><td>URL contains /lab</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>TC-07</td><td>Test History</td><td>Page loads with content</td><td><span class="badge badge-pass">PASS</span></td></tr>
+</table>
+
+<h3>3.3 Phase 7 Repeatability Tests (22 tests)</h3>
+<table>
+<tr><th>File</th><th>Tests</th><th>Focus</th><th>Result</th></tr>
+<tr><td>test_api.py</td><td>5</td><td>API health, login, register, protected routes</td><td><span class="badge badge-pass">22/22 PASS</span></td></tr>
+<tr><td>test_auth.py</td><td>7</td><td>All 4 role logins, invalid, logout</td><td><span class="badge badge-pass">22/22 PASS</span></td></tr>
+<tr><td>test_doctor.py</td><td>3</td><td>Doctor dashboard, pending requests</td><td><span class="badge badge-pass">22/22 PASS</span></td></tr>
+<tr><td>test_lab.py</td><td>3</td><td>Lab dashboard, pending tests</td><td><span class="badge badge-pass">22/22 PASS</span></td></tr>
+<tr><td>test_patient.py</td><td>4</td><td>Patient dashboard, registration</td><td><span class="badge badge-pass">22/22 PASS</span></td></tr>
+</table>
+
+<h3>3.4 Phase 9 Final Validation Tests (10 tests)</h3>
+<table>
+<tr><th>Test</th><th>Description</th><th>Result</th></tr>
+<tr><td>Login page renders</td><td>All form elements visible</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Doctor login</td><td>Valid credentials → /doctor redirect</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Patient search</td><td>Search returns patient results</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Lab login</td><td>Lab tech → /lab redirect</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Admin login</td><td>Admin → /admin redirect</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Register page</td><td>All form fields present</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Logout</td><td>Session cleared</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>All roles exist</td><td>Demo creds show all 4 roles</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>Navigation flow</td><td>Login → search → results</td><td><span class="badge badge-pass">PASS</span></td></tr>
+<tr><td>App index</td><td>Home page loads</td><td><span class="badge badge-pass">PASS</span></td></tr>
+</table>
+</div>
+
+<!-- ============ 4. ORACLE DESIGN ============ -->
+<div class="phase">
+<h2>4️⃣ Oracle Design</h2>
+
+<h3>4.1 Oracle Types Used</h3>
+<table>
+<tr><th>Type</th><th>Description</th><th>SHRTMS Examples</th></tr>
+<tr><td>Expected Value Comparison</td><td>Actual output matches predefined expected value</td><td>TC-T04: $50 + $35 = $85; TC-B08: bill = $50; TC-03: body contains "patient"</td></tr>
+<tr><td>Invariant Validation</td><td>Condition that must always remain true</td><td>Passwords hashed (TC-U04); lab load ≤ capacity (TC-L07); no double payments (TC-B05)</td></tr>
+<tr><td>State Validation</td><td>System transitions to correct state after action</td><td>Login → dashboard (TC-02); Payment → Paid (TC-B02); Assignment → load++ (TC-L05)</td></tr>
+</table>
+
+<h3>4.2 Why Each Oracle is Correct</h3>
+<ul>
+<li><strong>Expected Value:</strong> The displayed/calculated value is directly verifiable against business rules (e.g., test costs are fixed per type)</li>
+<li><strong>Invariant:</strong> These are system-wide constraints that must never be violated (security, data integrity)</li>
+<li><strong>State Validation:</strong> The application must respond to user actions with predictable state changes</li>
+</ul>
+
+<h3>4.3 Oracle Implementation</h3>
+<p>Every automated test includes explicit assertions that document:</p>
+<ul>
+<li><strong>What is being checked</strong> — e.g., "URL contains /doctor after login"</li>
+<li><strong>Why it is correct</strong> — e.g., "Flask-Login redirects to role-specific dashboard"</li>
+</ul>
+<p>Example from Phase 5 oracle tests:</p>
+<div class="code"># Oracle: State Validation
+def test_doctor_login_redirects_to_dashboard(driver):
+    login_as(driver, 'doctor', 'password')
+    wait.until(EC.url_contains('/doctor'))
+    # What: URL must contain /doctor
+    # Why: Flask route redirects Doctor role to doctor.dashboard</div>
+</div>
+
+<!-- ============ 5. AUTOMATION CODE ============ -->
+<div class="phase">
+<h2>5️⃣ Automation Code Structure</h2>
+
+<h3>5.1 Project Organization</h3>
+<div class="code">project_source_code/
+├── Test cases/AST_A3_SHRTMS/    # Phase 3-4: Unit tests (32)
+│   ├── src/                      # Module components
+│   └── test_shrtms.py            # pytest test file
+├── AST_A4/                        # Phase 4: Selenium IDE + WebDriver
+│   ├── shrtms_test.py             # 7 GUI test cases
+│   ├── shrtms_selenium_ide.side   # Selenium IDE project
+│   └── shrtms_grid_suite.js       # Grid parallel execution
+├── tests/phase5_oracles/          # Phase 5: Oracle-based GUI tests (24)
+├── Phase_6_Auto/                  # Phase 6: Automation implementation
+│   ├── tests/                     # Automated test scripts
+│   └── utils/                     # Helper modules
+├── Phase_7_Execution/             # Phase 7: Test execution (22 tests)
+│   ├── tests/                     # Repeatability test suite
+│   └── utils/flaky_detector.py    # Flaky detection utility
+├── Phase_8_FlakyTests/            # Phase 8: Flaky test analysis
+│   ├── flaky_test_analyzer.py     # Multi-run flaky detector
+│   └── analyze_flakiness.py       # Auto analysis + fix suggestions
+├── Phase_9_Adequacy/              # Phase 9: Adequacy evaluation
+│   └── adequacy_report.py         # Coverage matrix + limitations
+├── Phase_10_Submission/           # Phase 10: Final submission
+│   ├── docs/index.html            # This report
+│   └── reports/                   # Consolidated reports
+├── app.py                         # Flask application
+├── models.py                      # Database models
+├── blueprints/                    # Route handlers
+└── templates/                     # HTML templates</div>
+
+<h3>5.2 Modular Design Principles</h3>
+<ul>
+<li><strong>Separation of concerns:</strong> Test files, utilities, config, and test data in separate directories</li>
+<li><strong>Meaningful test names:</strong> <code>test_invalid_login()</code>, <code>test_payment_insufficient_balance()</code></li>
+<li><strong>Reusable helpers:</strong> <code>web_utils.py</code>, <code>api_utils.py</code>, <code>db_utils.py</code> in Phase 6</li>
+<li><strong>External test data:</strong> JSON for users/test types, XML for laboratories</li>
+<li><strong>No hardcoded values:</strong> Test data loaded from external files</li>
+</ul>
+
+<h3>5.3 Key Automation Files</h3>
+<table>
+<tr><th>File</th><th>Lines</th><th>Purpose</th></tr>
+<tr><td>Test cases/AST_A3_SHRTMS/test_shrtms.py</td><td>~400</td><td>32 unit tests for 4 modules</td></tr>
+<tr><td>AST_A4/shrtms_test.py</td><td>82</td><td>7 GUI tests (Selenium WebDriver)</td></tr>
+<tr><td>AST_A4/shrtms_grid_suite.js</td><td>229</td><td>Parallel Chrome + Edge via Grid</td></tr>
+<tr><td>Phase_6_Auto/tests/test_*.py</td><td>~50 each</td><td>6 automated scenario tests</td></tr>
+<tr><td>Phase_7_Execution/tests/test_*.py</td><td>~60 each</td><td>22 repeatability tests</td></tr>
+<tr><td>Phase_8_FlakyTests/flaky_test_analyzer.py</td><td>200</td><td>Flaky detection and analysis</td></tr>
+<tr><td>Phase_9_Adequacy/adequacy_report.py</td><td>~150</td><td>Coverage matrix generation</td></tr>
+</table>
+</div>
+
+<!-- ============ 6. RESULTS ============ -->
+<div class="phase">
+<h2>6️⃣ Results</h2>
+
+<div class="summary-grid">
+<div class="stat-card"><div class="num" style="color:#2e7d32;">66</div><div class="label">Total Tests</div></div>
+<div class="stat-card"><div class="num" style="color:#2e7d32;">66</div><div class="label">Passed</div></div>
+<div class="stat-card"><div class="num" style="color:#c62828;">0</div><div class="label">Failed</div></div>
+<div class="stat-card"><div class="num" style="color:#1565c0;">100%</div><div class="label">Pass Rate</div></div>
+</div>
+
+<h3>6.1 Consolidated Results by Phase</h3>
+<table>
+<tr><th>Phase</th><th>Suite</th><th>Tests</th><th>Passed</th><th>Failed</th><th>Pass Rate</th></tr>
+<tr><td>3-4</td><td>Unit Tests (A3)</td><td>32</td><td>32</td><td>0</td><td>100%</td></tr>
+<tr><td>4</td><td>GUI Tests (A4)</td><td>7</td><td>7</td><td>0</td><td>100%</td></tr>
+<tr><td>5</td><td>Oracle GUI Tests</td><td>24</td><td>24</td><td>0</td><td>100%</td></tr>
+<tr><td>7</td><td>Repeatability Tests</td><td>22</td><td>22</td><td>0</td><td>100%</td></tr>
+<tr><td>9</td><td>Final Validation</td><td>10</td><td>10</td><td>0</td><td>100%</td></tr>
+<tr><td>8</td><td>CI/CD Config</td><td>—</td><td>—</td><td>—</td><td>Validated</td></tr>
+<tr style="font-weight:700;background:#e8f5e9;">
+<td colspan="2"><strong>TOTAL</strong></td><td><strong>95</strong></td><td><strong>95</strong></td><td><strong>0</strong></td><td><strong>100%</strong></td>
+</tr>
+</table>
+
+<h3>6.2 Execution Screenshots</h3>
+<table>
+<tr><th>Page</th><th>Screenshot</th><th>Description</th></tr>
+<tr><td>Login</td><td><img src="assets/fig1_login_page.png" width="250"></td><td>Login page with demo credentials</td></tr>
+<tr><td>Doctor Dashboard</td><td><img src="assets/fig3_doctor_dashboard.png" width="250"></td><td>Doctor dashboard after login</td></tr>
+<tr><td>Lab Dashboard</td><td><img src="assets/fig5_lab_dashboard.png" width="250"></td><td>Lab tech dashboard</td></tr>
+<tr><td>Admin Dashboard</td><td><img src="assets/fig2_admin_dashboard.png" width="250"></td><td>Admin dashboard</td></tr>
+<tr><td>Patient Dashboard</td><td><img src="assets/fig4_patient_dashboard.png" width="250"></td><td>Patient view</td></tr>
+<tr><td>Pending Tests</td><td><img src="assets/fig6_lab_pending_tests.png" width="250"></td><td>Lab pending queue</td></tr>
+<tr><td>Register</td><td><img src="assets/fig7_register_page.png" width="250"></td><td>Registration form</td></tr>
+<tr><td>Invalid Login</td><td><img src="assets/fig8_invalid_login.png" width="250"></td><td>Error message display</td></tr>
+</table>
+</div>
+
+<!-- ============ 7. CHALLENGES ============ -->
+<div class="phase">
+<h2>7️⃣ Challenges &amp; Reflection</h2>
+
+<h3>7.1 Technical Challenges Faced</h3>
+<table>
+<tr><th>Challenge</th><th>Root Cause</th><th>Solution Applied</th></tr>
+<tr><td>ElementClickInterceptedException</td><td>Login button hidden behind auth card elements</td><td>Replaced .click() with executeScript JS click</td></tr>
+<tr><td>Flaky form submission</td><td>Element not visible in viewport</td><td>scrollIntoView + explicit wait before action</td></tr>
+<tr><td>Selenium IDE addon not loading</td><td>moz-extension:// URL incompatible with Firefox 149</td><td>Use selenium-side-runner CLI tool instead</td></tr>
+<tr><td>Session overlap in parallel tests</td><td>Shared cookies between driver instances</td><td>Independent driver sessions with clean session fixture</td></tr>
+<tr><td>Windows path spaces in Grid</td><td>Space in folder path broke classpath</td><td>Copied test files to temp directory without spaces</td></tr>
+<tr><td>Headless mode timing issues</td><td>Headless rendering slower than headed</td><td>WebDriverWait with increased timeout</td></tr>
+<tr><td>Multiple select not working</td><td>Standard click doesn't trigger HTML select</td><td>JS to set selected + dispatchEvent('change')</td></tr>
+<tr><td>Database isolation between tests</td><td>Shared SQLite state across tests</td><td>Flask app context + session rollback per test</td></tr>
+</table>
+
+<h3>7.2 Lessons Learned</h3>
+<ol>
+<li><strong>Waits over sleeps:</strong> WebDriverWait with expected_conditions is far more reliable than fixed time.sleep()</li>
+<li><strong>JavaScript fallbacks:</strong> For stubborn elements, executeScript click is the most reliable approach across browsers</li>
+<li><strong>Test isolation is critical:</strong> Each test must start from a clean state to avoid cascading failures</li>
+<li><strong>External test data:</strong> JSON/XML files make tests more maintainable and data-driven</li>
+<li><strong>CI/CD catches regressions:</strong> Automated pipeline execution on every commit prevents unnoticed breakage</li>
+<li><strong>Oracle documentation:</strong> Explicitly stating "what is checked" and "why it is correct" improves test understandability</li>
+<li><strong>100% pass rate ≠ 100% confidence:</strong> Coverage gaps (security, performance, accessibility) mean additional testing is valuable</li>
+</ol>
+
+<h3>7.3 Reflection on Automated Testing</h3>
+<p>This project demonstrated that a combined approach of <strong>unit testing</strong> (pytest), <strong>GUI automation</strong> (Selenium), <strong>record-and-playback</strong> (Selenium IDE, Katalon), <strong>cross-browser execution</strong> (Selenium Grid), and <strong>CI/CD integration</strong> (GitHub Actions, Jenkins, Docker) provides a comprehensive and reliable quality assurance strategy for a multi-role web application.</p>
+<p>The key insight was that <strong>oracle design</strong> (Phase 5) is the most critical phase — without clear correctness criteria, even the best automation code cannot determine if the system is working correctly. The combination of expected value comparison, invariant validation, and state verification covered all test scenarios effectively.</p>
+<p>While 95 automated tests achieved a 100% pass rate, the limitations documented in Phase 9 (no security/performance/API testing) mean that additional testing dimensions would further increase confidence in production readiness.</p>
+</div>
+
+<div class="footer">
+<p>🏥 SHRTMS — Smart Hospital Report Test Management System</p>
+<p>SE4343 Automated Software Testing · Capital University of Science &amp; Technology · Spring 2026</p>
+<p>Shayan Ahmed Mir · Uzair Shahid · Qasim Zahoor</p>
+</div>
+
+</div>
+</body>
+</html>

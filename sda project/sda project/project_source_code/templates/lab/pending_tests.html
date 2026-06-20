@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Pending Tests - Lab{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('lab.dashboard') }}">Lab Dashboard</a> / Pending Tests
+    </nav>
+    <h1>⏳ Pending Tests</h1>
+    <p class="text-muted">Paid tests ready for laboratory assignment</p>
+</div>
+
+<!-- Filters -->
+<div class="card animate-slide-up mb-3">
+    <form method="GET" action="{{ url_for('lab.pending_tests') }}" class="d-flex gap-2 flex-wrap align-items-end">
+        <div class="form-group mb-0" style="flex: 1; min-width: 200px;">
+            <label class="form-label">Test Type</label>
+            <select name="test_type" class="form-control">
+                <option value="">All Tests</option>
+                {% for type in test_types %}
+                <option value="{{ type.id }}" {% if filters.test_type==type.id|string %}selected{% endif %}>
+                    {{ type.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group mb-0" style="min-width: 150px;">
+            <label class="form-label">From Date</label>
+            <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+        </div>
+        <div class="form-group mb-0" style="min-width: 150px;">
+            <label class="form-label">To Date</label>
+            <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="{{ url_for('lab.pending_tests') }}" class="btn btn-outline-primary">Clear</a>
+    </form>
+</div>
+
+<!-- Pending Tests List -->
+<div class="card animate-slide-up" style="animation-delay: 0.1s;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+            <span class="card-title-icon" style="background: var(--warning-light); color: var(--warning);">📋</span>
+            Paid Tests Queue
+        </h3>
+        <span class="badge badge-paid">{{ pending_tests|length }} Tests</span>
+    </div>
+    <div class="card-body">
+        {% if pending_tests %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Test Type</th>
+                        <th>Doctor</th>
+                        <th>Request Date</th>
+                        <th>Assign to Lab</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in pending_tests %}
+                    <tr>
+                        <td><strong>#{{ test.id }}</strong></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="patient-avatar" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                    {{ test.patient.username[0].upper() }}
+                                </div>
+                                {{ test.patient.username }}
+                            </div>
+                        </td>
+                        <td><span class="badge badge-primary">{{ test.test_type.name }}</span></td>
+                        <td>Dr. {{ test.doctor.username }}</td>
+                        <td>{{ test.request_date.strftime('%d %b %Y, %H:%M') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('lab.assign_test', request_id=test.id) }}"
+                                class="d-flex gap-2">
+                                <select name="laboratory_id" class="form-control" style="min-width: 180px;" required>
+                                    <option value="">Select Lab...</option>
+                                    {% for lab in laboratories %}
+                                    <option value="{{ lab.id }}" {% if lab.current_load>= lab.capacity %}disabled{%
+                                        endif %}>
+                                        {{ lab.name }} ({{ lab.current_load }}/{{ lab.capacity }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Assign
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">✨</div>
+            <h3>No Pending Tests</h3>
+            <p>All paid tests have been assigned. Great work!</p>
+            <a href="{{ url_for('lab.dashboard') }}" class="btn btn-primary">
+                Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('lab.dashboard') }}" class="btn btn-outline-primary">
+        ← Back to Dashboard
+    </a>
+</div>
+{% endblock %}

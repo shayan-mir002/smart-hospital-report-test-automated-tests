@@ -1,0 +1,9 @@
+"""
+Test requirements for Selenium GUI tests
+"""
+selenium==4.15.2
+pytest==7.4.3
+pytest-xdist==3.5.0
+pytest-timeout==2.2.0
+python-dotenv==1.0.0
+webdriver-manager==4.0.1

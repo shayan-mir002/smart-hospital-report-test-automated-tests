@@ -1,0 +1,387 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1>🩺 Doctor Dashboard</h1>
+    <p class="text-muted">Welcome, Dr. {{ current_user.username }} - Attend to patients and prescribe treatments</p>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid-even">
+    <!-- Left Column: Patient Requests & Prescribe -->
+    <div>
+        <!-- Pending Patient Requests -->
+        <div class="card animate-slide-up">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="card-title">
+                        <span class="card-title-icon">🩺</span>
+                        Pending Patient Requests
+                    </h3>
+                    <p class="card-subtitle">Patients describing their health concerns</p>
+                </div>
+                <span class="badge badge-warning" style="font-size: 0.9rem; padding: 0.35rem 0.75rem;">{{ pending_problems|length }} Pending</span>
+            </div>
+            <div class="card-body">
+                {% if pending_problems %}
+                <div class="timeline">
+                    {% for prob in pending_problems %}
+                    <div class="timeline-item" style="border-left: 3px solid var(--warning);">
+                        <div class="timeline-date">{{ prob.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                        <div class="timeline-title">{{ prob.patient.username }} <span class="text-muted" style="font-size: 0.8rem;">(ID: #{{ prob.patient.id }})</span></div>
+                        <div class="timeline-content">
+                            <p style="margin: 0.25rem 0; font-size: 0.9rem; color: var(--gray-600);"><em>"{{ prob.symptoms[:150] }}{% if prob.symptoms|length > 150 %}...{% endif %}"</em></p>
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                            <a href="{{ url_for('doctor.dashboard', respond_to=prob.id) }}" class="btn btn-primary btn-sm">
+                                💬 Respond
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No pending requests from patients.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Respond to Patient Form -->
+        {% if selected_problem %}
+        <div class="card animate-scale-in" style="border-left: 4px solid var(--primary);">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="card-title-icon">💬</span>
+                    Respond to {{ selected_problem.patient.username }}
+                </h3>
+            </div>
+            <div class="patient-info-card"
+                style="margin: 0 -1.75rem 1.5rem; border-radius: 0; padding: 1rem 1.75rem;">
+                <div class="patient-avatar" style="width: 40px; height: 40px; font-size: 1rem;">
+                    {{ selected_problem.patient.username[0].upper() }}
+                </div>
+                <div class="patient-details">
+                    <h4 style="color: var(--dark); font-size: 1.1rem; margin: 0;">{{ selected_problem.patient.username }}</h4>
+                    <p style="margin: 0; color: var(--gray-600); font-size: 0.85rem;">
+                        Patient ID: #{{ selected_problem.patient.id }}
+                        {% if selected_problem.patient.age %} • Age: {{ selected_problem.patient.age }}{% endif %}
+                        {% if selected_problem.patient.gender %} • {{ selected_problem.patient.gender }}{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div style="padding: 0.75rem 1rem; background: var(--gray-50); border-radius: var(--radius); margin: 0 0 1.5rem;">
+                <strong>Patient's Description:</strong>
+                <p style="margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.9rem;">{{ selected_problem.symptoms }}</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('doctor.respond_problem', problem_id=selected_problem.id) }}">
+                <div class="form-group">
+                    <label class="form-label">🔍 Diagnosis</label>
+                    <textarea class="form-control" name="diagnosis" rows="2" placeholder="Enter your diagnosis..."
+                        required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">💊 Prescribed Medicines</label>
+                    <textarea class="form-control" name="medicines" rows="3"
+                        placeholder="Enter medicines with dosage instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">📝 Additional Notes</label>
+                    <textarea class="form-control" name="notes" rows="2"
+                        placeholder="Any additional advice or follow-up instructions..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success flex-grow-1">
+                        ✅ Send Response to Patient
+                    </button>
+                    <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Request Lab Test Form (shown after responding) -->
+        {% if selected_lab_problem %}
+        <div class="card animate-scale-in" style="border-left: 4px solid var(--info);">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="card-title-icon">🔬</span>
+                    Request Lab Test for {{ selected_lab_problem.patient.username }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Request the laboratory to contact the patient for required tests.</p>
+                <form method="POST" action="{{ url_for('doctor.request_lab_test', problem_id=selected_lab_problem.id) }}">
+                    <div class="form-group">
+                        <label class="form-label">Describe Required Tests</label>
+                        <textarea class="form-control" name="test_description" rows="3"
+                            placeholder="E.g., Blood Test - Complete Blood Count (CBC), X-Ray of chest, etc."
+                            required></textarea>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-info flex-grow-1">
+                            📤 Send Request to Laboratory
+                        </button>
+                        <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Search Patient Card -->
+        <div class="card animate-slide-up">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="card-title-icon">🔍</span>
+                    Search Patient
+                </h3>
+                <p class="card-subtitle">Find patient by username to prescribe tests</p>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="{{ url_for('doctor.dashboard') }}" class="d-flex gap-2">
+                    <input type="text" class="form-control" name="search_query"
+                        placeholder="Enter patient username or ID..."
+                        value="{{ request.args.get('search_query', '') }}">
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Patient Found / Prescribe Form -->
+        {% if searched_patient %}
+        <div class="card animate-scale-in">
+            <div class="patient-info-card"
+                style="margin: -1.75rem -1.75rem 1.5rem; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+                <div class="patient-avatar">
+                    {{ searched_patient.username[0].upper() }}
+                </div>
+                <div class="patient-details">
+                    <h4 style="color: var(--dark);">{{ searched_patient.username }}</h4>
+                    <p style="margin: 0; color: var(--gray-600);">
+                        Patient ID: #{{ searched_patient.id }}
+                        {% if searched_patient.age %} • Age: {{ searched_patient.age }}{% endif %}
+                        {% if searched_patient.gender %} • {{ searched_patient.gender }}{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('doctor.dashboard') }}">
+                <input type="hidden" name="patient_id" value="{{ searched_patient.id }}">
+
+                <div class="form-group">
+                    <label class="form-label">Diagnosis</label>
+                    <textarea class="form-control" name="diagnosis" rows="3" placeholder="Enter diagnosis details..."
+                        required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Treatment Notes</label>
+                    <textarea class="form-control" name="treatment_notes" rows="2"
+                        placeholder="Enter treatment notes..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Prescribe Medical Tests</label>
+                    <div class="test-type-select">
+                        <select name="test_type_ids" class="form-select" multiple size="5"
+                            style="width: 100%; padding: 0.5rem; border-radius: 0.5rem; border: 1px solid #ced4da;">
+                            {% for test in test_types %}
+                            <option value="{{ test.id }}" {% if not test.available %}disabled{% endif %}>
+                                {{ test.name }} - ${{ test.cost }} {% if not test.available %}(Unavailable){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted mt-2 d-block">Hold Ctrl (Windows) or Cmd (Mac) to select multiple
+                            tests.</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg">
+                    ✅ Create Consultation & Prescribe Tests
+                </button>
+            </form>
+
+            <!-- Patient History -->
+            {% if patient_history %}
+            <div class="mt-4">
+                <h4 class="mb-3">📋 Previous Test Results</h4>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Test</th>
+                                <th>Date</th>
+                                <th>Result</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hist in patient_history %}
+                            <tr>
+                                <td><strong>{{ hist.test_type.name }}</strong></td>
+                                <td>{{ hist.report_date.strftime('%d %b %Y') if hist.report_date else 'N/A' }}</td>
+                                <td>{{ hist.result[:50] }}{% if hist.result|length > 50 %}...{% endif %}</td>
+                                <td>
+                                    <a href="{{ url_for('core.view_report', request_id=hist.id) }}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% elif request.args.get('search_query') %}
+        <div class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <h3>Patient Not Found</h3>
+                <p>No patient found with username "{{ request.args.get('search_query') }}"</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Recent Activity -->
+    <div>
+        <!-- Stats -->
+        <div class="stat-card primary animate-scale-in mb-3">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value">{{ pending_problems|length }}</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+
+        <!-- Reviewed Consultations -->
+        <div class="card animate-slide-up">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="card-title">
+                        <span class="card-title-icon">✅</span>
+                        Reviewed Consultations
+                    </h3>
+                    <p class="card-subtitle">Patients you have responded to</p>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if reviewed_problems %}
+                <div class="timeline">
+                    {% for prob in reviewed_problems %}
+                    <div class="timeline-item" style="border-left: 3px solid var(--success);">
+                        <div class="timeline-date">{{ prob.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                        <div class="timeline-title">{{ prob.patient.username }}</div>
+                        <div class="timeline-content">
+                            {% if prob.prescription %}
+                            <p style="margin: 0.25rem 0; font-size: 0.85rem;"><strong>Diagnosis:</strong> {{ prob.prescription.diagnosis[:100] }}{% if prob.prescription.diagnosis|length > 100 %}...{% endif %}</p>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <a href="{{ url_for('doctor.dashboard', request_lab_for=prob.id) }}" class="btn btn-info btn-sm">
+                                🔬 Request Lab Test
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No reviewed consultations yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Available Tests -->
+        <div class="card animate-slide-up">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="card-title-icon">🧪</span>
+                    Available Tests
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive" style="border: none; box-shadow: none;">
+                    <table class="table" style="font-size: 0.9rem;">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Cost</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for test in test_types %}
+                            <tr>
+                                <td>{{ test.name }}</td>
+                                <td>${{ test.cost }}</td>
+                                <td>
+                                    {% if test.available %}
+                                    <span class="badge badge-success">Available</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">Unavailable</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Prescriptions -->
+        <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <span class="card-title-icon">📋</span>
+                    Recent Prescriptions
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if recent_requests %}
+                <div class="timeline">
+                    {% for req in recent_requests[:5] %}
+                    <div class="timeline-item">
+                        <div class="timeline-date">{{ req.request_date.strftime('%d %b %Y, %H:%M') }}</div>
+                        <div class="timeline-title">{{ req.test_type.name }}</div>
+                        <div class="timeline-content">
+                            Patient: {{ req.patient.username }} •
+                            <span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No recent prescriptions</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Toggle test type selection
+    document.querySelectorAll('.test-type-option').forEach(option => {
+        option.addEventListener('click', function (e) {
+            if (e.target.tagName !== 'INPUT') {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+            }
+            this.classList.toggle('selected', this.querySelector('input').checked);
+        });
+
+        // Initial state
+        const checkbox = option.querySelector('input[type="checkbox"]');
+        if (checkbox.checked) {
+            option.classList.add('selected');
+        }
+    });
+</script>
+{% endblock %}

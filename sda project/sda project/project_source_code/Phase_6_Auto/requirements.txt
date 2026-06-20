@@ -1,0 +1,22 @@
+# Phase 6: Automation Implementation - Dependencies
+# ==================================================
+# Install: pip install -r requirements.txt
+
+# ── Web Testing ──
+selenium>=4.15.0
+playwright>=1.40.0
+
+# ── API Testing ──
+requests>=2.31.0
+
+# ── Unit Testing ──
+pytest>=7.4.0
+pytest-html>=4.1.1      # HTML reports
+pytest-xdist>=3.5.0     # parallel execution
+pytest-rerunfailures>=13.0  # flaky test retry
+
+# ── Mobile Testing (optional) ──
+# Appium-Python-Client>=4.0.0
+
+# ── Utilities ──
+python-dotenv>=1.0.0

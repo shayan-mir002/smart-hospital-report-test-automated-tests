@@ -1,0 +1,42 @@
+[
+  {
+    "username": "dr_ali",
+    "password": "Ali@1234",
+    "role": "Doctor",
+    "age": 35,
+    "gender": "Male",
+    "note": "Primary doctor for prescribing tests"
+  },
+  {
+    "username": "pt_sara",
+    "password": "Sara@5678",
+    "role": "Patient",
+    "age": 28,
+    "gender": "Female",
+    "note": "Patient with pending test requests"
+  },
+  {
+    "username": "lt_usman",
+    "password": "Usman@999",
+    "role": "LabTech",
+    "age": 30,
+    "gender": "Male",
+    "note": "Lab technician for test processing"
+  },
+  {
+    "username": "admin_hq",
+    "password": "Admin@000",
+    "role": "Admin",
+    "age": 40,
+    "gender": "Male",
+    "note": "System administrator"
+  },
+  {
+    "username": "dup_user",
+    "password": "Dup@111",
+    "role": "Patient",
+    "age": 25,
+    "gender": "Male",
+    "note": "Used in TC-U06 duplicate username negative test"
+  }
+]

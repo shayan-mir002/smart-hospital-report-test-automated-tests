@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Lab Requests - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1>📩 Lab Requests from Doctors</h1>
+    <p class="text-muted">Review and notify patients about required lab tests</p>
+</div>
+
+<div class="card animate-slide-up">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="card-title">
+                <span class="card-title-icon">📋</span>
+                All Lab Test Requests
+            </h3>
+            <p class="card-subtitle">Doctors have requested these tests for their patients</p>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if requests %}
+        <div class="test-list">
+            {% for req in requests %}
+            <div class="test-card" style="border-left: 4px solid {% if req.status == 'Pending' %}var(--warning){% else %}var(--success){% endif %};">
+                <div class="test-card-header">
+                    <div>
+                        <h4 class="test-card-title">Lab Request #{{ req.id }}</h4>
+                        <div class="test-card-meta">
+                            <span>👨‍⚕️ Dr. {{ req.doctor.username }}</span>
+                            <span>👤 Patient: {{ req.patient.username }} (ID: #{{ req.patient.id }})</span>
+                            <span>📅 {{ req.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if req.status == 'Pending' %}
+                        <span class="badge badge-pending">⏳ Pending</span>
+                        {% elif req.status == 'Contacted' %}
+                        <span class="badge badge-completed">📞 Contacted</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="padding: 0.75rem 1rem; background: var(--gray-50); border-radius: var(--radius); margin: 0.5rem 0;">
+                    <strong>🔬 Required Tests:</strong>
+                    <p style="margin: 0.25rem 0 0; white-space: pre-wrap;">{{ req.test_description }}</p>
+                </div>
+
+                <div class="test-card-actions">
+                    {% if req.status == 'Pending' %}
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openContactModal({{ req.id }})">
+                        📞 Contact Patient
+                    </button>
+                    {% else %}
+                    <span class="text-success" style="font-size: 0.9rem;">✅ Patient has been notified</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📩</div>
+            <h3>No Lab Requests</h3>
+            <p>No lab test requests from doctors yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('lab.dashboard') }}" class="btn btn-outline-primary">
+        ← Back to Dashboard
+    </a>
+</div>
+
+<!-- Contact Patient Modal -->
+<div id="contactModal" class="modal" style="display: none;">
+    <div class="modal-content"
+        style="max-width: 500px; margin: 10% auto; background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow-lg);">
+        <div class="modal-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0; font-size: 1.5rem; font-weight: 600;">📞 Notify Patient</h3>
+            <button type="button" onclick="closeContactModal()"
+                style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-500);">&times;</button>
+        </div>
+        <form id="contactForm" method="POST" action="">
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">Message to Patient</label>
+                <textarea name="message" class="form-control" rows="3"
+                    placeholder="Describe what tests are needed and any preparation instructions...">Please visit the laboratory for the required tests.</textarea>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" onclick="closeContactModal()"
+                    class="btn btn-outline-secondary">Cancel</button>
+                <button type="submit" class="btn btn-primary">Send Notification</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        backdrop-filter: blur(4px);
+    }
+</style>
+
+<script>
+    function openContactModal(requestId) {
+        document.getElementById('contactModal').style.display = 'block';
+        document.getElementById('contactForm').action = `/lab/contact_patient/${requestId}`;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeContactModal() {
+        document.getElementById('contactModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('contactModal')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeContactModal();
+        }
+    });
+</script>
+{% endblock %}

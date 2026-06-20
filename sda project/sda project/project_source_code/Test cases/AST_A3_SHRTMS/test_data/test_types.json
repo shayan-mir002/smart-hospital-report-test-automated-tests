@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Blood Test",
+    "cost": 50.0,
+    "available": true,
+    "note": "Standard blood panel – used in cost calculation tests"
+  },
+  {
+    "name": "MRI Scan",
+    "cost": 500.0,
+    "available": true,
+    "note": "High-cost test – used in lab assignment tests"
+  },
+  {
+    "name": "X-Ray",
+    "cost": 150.0,
+    "available": false,
+    "note": "UNAVAILABLE – used in TC-T02 negative availability test"
+  },
+  {
+    "name": "Urinalysis",
+    "cost": 35.0,
+    "available": true,
+    "note": "Low-cost test – combined with Blood Test in TC-T04"
+  },
+  {
+    "name": "Liver Function Test",
+    "cost": 75.0,
+    "available": true,
+    "note": "General purpose available test"
+  }
+]

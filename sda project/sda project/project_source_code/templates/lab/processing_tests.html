@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Processing Tests - Lab Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <nav class="breadcrumb-nav">
+                    <a href="{{ url_for('lab.dashboard') }}">Dashboard</a> /
+                    <span>Processing Tests</span>
+                </nav>
+                <h1>⚗️ Tests in Processing</h1>
+                <p class="text-muted">Tests currently being processed by you</p>
+            </div>
+            <a href="{{ url_for('lab.pending_tests') }}" class="btn btn-primary">
+                + Assign More Tests
+            </a>
+        </div>
+    </div>
+
+    <!-- Processing Tests -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Currently Processing</h3>
+                <span class="badge badge-processing">{{ processing_tests|length }} Active</span>
+            </div>
+        </div>
+
+        {% if processing_tests %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Patient Details</th>
+                        <th>Test Type</th>
+                        <th>Doctor</th>
+                        <th>Laboratory</th>
+                        <th>Request Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in processing_tests %}
+                    <tr>
+                        <td><strong>#{{ test.id }}</strong></td>
+                        <td>
+                            <div class="patient-info">
+                                <span class="patient-name">{{ test.patient.username }}</span>
+                                {% if test.patient.age %}
+                                <span class="patient-detail">{{ test.patient.age }} years, {{ test.patient.gender or
+                                    'N/A' }}</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="test-type-badge">{{ test.test_type.name }}</span>
+                        </td>
+                        <td>Dr. {{ test.doctor.username }}</td>
+                        <td>{{ test.laboratory.name if test.laboratory else 'N/A' }}</td>
+                        <td>
+                            {{ test.request_date.strftime('%b %d, %Y %H:%M') if test.request_date else 'N/A' }}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('lab.enter_result', request_id=test.id) }}"
+                                class="btn btn-sm btn-success">
+                                📝 Enter Results
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <div class="empty-state">
+                <div class="empty-icon">⚗️</div>
+                <h4>No Tests in Processing</h4>
+                <p class="text-muted">Assign pending tests to start processing</p>
+                <a href="{{ url_for('lab.pending_tests') }}" class="btn btn-primary mt-2">
+                    View Pending Tests
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

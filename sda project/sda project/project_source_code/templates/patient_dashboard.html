@@ -1,0 +1,467 @@
+{% extends 'base.html' %}
+{% block title %}Patient Dashboard - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1>👋 Welcome, {{ current_user.username }}</h1>
+    <p class="text-muted">Track your medical tests and view reports</p>
+</div>
+
+<!-- Patient Info Card -->
+<div class="patient-info-card animate-slide-up">
+    <div class="patient-avatar">
+        {{ current_user.username[0].upper() }}
+    </div>
+    <div class="patient-details">
+        <h4>{{ current_user.username }}</h4>
+        <p>Patient ID: #{{ current_user.id }} •
+            {% if current_user.age %}Age: {{ current_user.age }}{% endif %}
+            {% if current_user.gender %} • {{ current_user.gender }}{% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="stats-grid">
+    <div class="stat-card primary animate-scale-in">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ my_requests|length }}</div>
+        <div class="stat-label">Total Tests</div>
+    </div>
+
+    <div class="stat-card warning animate-scale-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ my_requests|selectattr('status', 'eq', 'Pending')|list|length }}</div>
+        <div class="stat-label">Pending Payment</div>
+    </div>
+
+    <div class="stat-card info animate-scale-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon">🔬</div>
+        <div class="stat-value">{{ my_requests|selectattr('status', 'eq', 'Processing')|list|length +
+            my_requests|selectattr('status', 'eq', 'Paid')|list|length }}</div>
+        <div class="stat-label">In Progress</div>
+    </div>
+
+    <div class="stat-card success animate-scale-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ my_requests|selectattr('status', 'eq', 'Completed')|list|length }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+
+    <div class="stat-card accent animate-scale-in" style="animation-delay: 0.35s;">
+        <div class="stat-icon">🩺</div>
+        <div class="stat-value">{{ my_prescriptions|length }}</div>
+        <div class="stat-label">Consultations</div>
+    </div>
+</div>
+
+<!-- Test Status Legend -->
+<div class="card mb-3">
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <div class="d-flex align-items-center gap-1">
+            <span class="status-dot pending"></span>
+            <span class="text-muted" style="font-size: 0.85rem;">Pending Payment</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="status-dot paid"></span>
+            <span class="text-muted" style="font-size: 0.85rem;">Paid</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="status-dot processing"></span>
+            <span class="text-muted" style="font-size: 0.85rem;">Processing</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="status-dot completed"></span>
+            <span class="text-muted" style="font-size: 0.85rem;">Completed</span>
+        </div>
+    </div>
+</div>
+
+<!-- Describe Your Problem -->
+<div class="card animate-slide-up">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">🩺</span>
+            Describe Your Health Concern
+        </h3>
+        <p class="card-subtitle">Tell your doctor what problem you are facing</p>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('patient.submit_problem') }}">
+            <div class="form-group">
+                <label class="form-label">Select Doctor</label>
+                <select name="doctor_id" class="form-select" required
+                    style="width: 100%; padding: 0.65rem 1rem; border-radius: 0.5rem; border: 1px solid #ced4da;">
+                    <option value="">-- Select a Doctor --</option>
+                    {% for doc in doctors %}
+                    <option value="{{ doc.id }}">Dr. {{ doc.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Describe Your Symptoms / Illness</label>
+                <textarea name="symptoms" class="form-control" rows="4"
+                    placeholder="Describe what problem you are facing, your symptoms, how long you've had them, etc..."
+                    required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">
+                📤 Send to Doctor
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- My Pending Problems -->
+{% if my_problems %}
+<div class="card animate-slide-up">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">📋</span>
+            My Submitted Concerns
+        </h3>
+    </div>
+    <div class="card-body">
+        {% for prob in my_problems %}
+        <div class="test-card" style="margin-bottom: 0.75rem;">
+            <div class="test-card-header">
+                <div>
+                    <h4 class="test-card-title">Concern #{{ prob.id }}</h4>
+                    <div class="test-card-meta">
+                        <span>📅 {{ prob.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                        <span>👨‍⚕️ Dr. {{ prob.doctor.username if prob.doctor else 'Unassigned' }}</span>
+                    </div>
+                </div>
+                <div>
+                    {% if prob.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ Awaiting Response</span>
+                    {% elif prob.status == 'Reviewed' %}
+                    <span class="badge badge-completed">✅ Reviewed</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="padding: 0.5rem 1rem; background: var(--gray-50); border-radius: var(--radius); margin-top: 0.5rem;">
+                <strong>Symptoms:</strong>
+                <p style="margin: 0.25rem 0 0; white-space: pre-wrap;">{{ prob.symptoms }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Test Requests -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title mb-0">
+            <span class="card-title-icon">🧪</span>
+            My Medical Tests
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if my_requests %}
+        <div class="test-list">
+            {% for req in my_requests %}
+            <div class="test-card animate-slide-up" style="animation-delay: {{ loop.index * 0.05 }}s;">
+                <div class="test-card-header">
+                    <div>
+                        <h4 class="test-card-title">{{ req.test_type.name }}</h4>
+                        <div class="test-card-meta">
+                            <span>📅 {{ req.request_date.strftime('%d %b %Y') }}</span>
+                            <span>👨‍⚕️ Dr. {{ req.doctor.username }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if req.status == 'Pending' %}
+                        <span class="badge badge-pending">⏳ Pending</span>
+                        {% elif req.status == 'Paid' %}
+                        <span class="badge badge-paid">💳 Paid</span>
+                        {% elif req.status == 'Processing' %}
+                        <span class="badge badge-processing">🔬 Processing</span>
+                        {% elif req.status == 'Completed' %}
+                        <span class="badge badge-completed">✅ Completed</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Progress Indicator -->
+                <div class="progress-container" style="margin: 1rem 0;">
+                    <div class="progress-steps" style="font-size: 0.75rem;">
+                        <div
+                            class="progress-step {% if req.status in ['Pending', 'Paid', 'Processing', 'Completed'] %}completed{% endif %}">
+                            <div class="progress-step-icon" style="width: 30px; height: 30px; font-size: 0.7rem;">1
+                            </div>
+                            <div class="progress-step-label">Prescribed</div>
+                        </div>
+                        <div
+                            class="progress-step {% if req.status in ['Paid', 'Processing', 'Completed'] %}completed{% elif req.status == 'Pending' %}active{% endif %}">
+                            <div class="progress-step-icon" style="width: 30px; height: 30px; font-size: 0.7rem;">2
+                            </div>
+                            <div class="progress-step-label">Payment</div>
+                        </div>
+                        <div
+                            class="progress-step {% if req.status in ['Processing', 'Completed'] %}completed{% elif req.status == 'Paid' %}active{% endif %}">
+                            <div class="progress-step-icon" style="width: 30px; height: 30px; font-size: 0.7rem;">3
+                            </div>
+                            <div class="progress-step-label">Processing</div>
+                        </div>
+                        <div
+                            class="progress-step {% if req.status == 'Completed' %}completed{% elif req.status == 'Processing' %}active{% endif %}">
+                            <div class="progress-step-icon" style="width: 30px; height: 30px; font-size: 0.7rem;">4
+                            </div>
+                            <div class="progress-step-label">Report</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Info -->
+                {% if req.billing %}
+                <div class="d-flex justify-content-between align-items-center"
+                    style="background: var(--gray-50); padding: 0.75rem 1rem; border-radius: var(--radius); margin-top: 0.5rem;">
+                    <div>
+                        <span class="text-muted" style="font-size: 0.85rem;">Amount:</span>
+                        <span class="font-bold text-dark">${{ req.billing.amount }}</span>
+                    </div>
+                    <div>
+                        {% if req.billing.payment_status == 'Pending' %}
+                        <span class="badge badge-pending">Payment Pending</span>
+                        {% else %}
+                        <span class="badge badge-success">Paid</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Actions -->
+                <div class="test-card-actions">
+                    {% if req.status == 'Pending' and req.billing and req.billing.payment_status == 'Pending' %}
+                    <button type="button" class="btn btn-success btn-sm"
+                        onclick="openPaymentModal({{ req.id }}, {{ req.billing.amount }})">
+                        💳 Pay Now (${{ req.billing.amount }})
+                    </button>
+                    {% endif %}
+
+                    {% if req.status == 'Processing' %}
+                    <form action="{{ url_for('patient.request_update', request_id=req.id) }}" method="post"
+                        style="display:inline;">
+                        <button type="submit" class="btn btn-warning btn-sm">
+                            📢 Request Update
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    {% if req.status == 'Completed' %}
+                    <a href="{{ url_for('core.view_report', request_id=req.id) }}" class="btn btn-primary btn-sm">
+                        📄 View Report
+                    </a>
+                    <a href="{{ url_for('core.download_pdf', request_id=req.id) }}" class="btn btn-outline-primary btn-sm"
+                        target="_blank">
+                        📥 Download PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🧪</div>
+            <h3>No Tests Prescribed Yet</h3>
+            <p>When your doctor prescribes medical tests, they will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Doctor Prescriptions -->
+{% if my_prescriptions %}
+<div class="card animate-slide-up">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">💊</span>
+            Doctor Prescriptions
+        </h3>
+    </div>
+    <div class="card-body">
+        {% for presc in my_prescriptions %}
+        <div class="test-card" style="margin-bottom: 0.75rem; border-left: 4px solid var(--success);">
+            <div class="test-card-header">
+                <div>
+                    <h4 class="test-card-title">Dr. {{ presc.doctor.username }} - Diagnosis</h4>
+                    <div class="test-card-meta">
+                        <span>📅 {{ presc.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 0.5rem 1rem; background: var(--gray-50); border-radius: var(--radius); margin-top: 0.5rem;">
+                <p><strong>🔍 Diagnosis:</strong> {{ presc.diagnosis }}</p>
+                {% if presc.medicines %}
+                <p><strong>💊 Prescribed Medicines:</strong></p>
+                <pre style="white-space: pre-wrap; background: white; padding: 0.75rem; border-radius: 0.375rem; font-family: inherit;">{{ presc.medicines }}</pre>
+                {% endif %}
+                {% if presc.notes %}
+                <p><strong>📝 Doctor's Notes:</strong> {{ presc.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Lab Test Requests from Doctor -->
+{% if my_lab_requests %}
+<div class="card animate-slide-up">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">🔬</span>
+            Lab Test Requests
+        </h3>
+        <p class="card-subtitle">Tests requested by your doctor - the laboratory will contact you</p>
+    </div>
+    <div class="card-body">
+        {% for lab_req in my_lab_requests %}
+        <div class="test-card" style="margin-bottom: 0.75rem; border-left: 4px solid var(--info);">
+            <div class="test-card-header">
+                <div>
+                    <h4 class="test-card-title">Lab Request #{{ lab_req.id }}</h4>
+                    <div class="test-card-meta">
+                        <span>📅 {{ lab_req.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+                        <span>👨‍⚕️ Requested by Dr. {{ lab_req.doctor.username }}</span>
+                    </div>
+                </div>
+                <div>
+                    {% if lab_req.status == 'Pending' %}
+                    <span class="badge badge-pending">⏳ Lab Notified</span>
+                    {% elif lab_req.status == 'Contacted' %}
+                    <span class="badge badge-info">📞 Lab Contacted</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="padding: 0.5rem 1rem; background: var(--gray-50); border-radius: var(--radius); margin-top: 0.5rem;">
+                <strong>Required Tests:</strong>
+                <p style="margin: 0.25rem 0 0; white-space: pre-wrap;">{{ lab_req.test_description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Quick Actions -->
+<div class="card mt-3">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">⚡</span>
+            Quick Actions
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="quick-actions">
+            <a href="{{ url_for('core.profile') }}" class="quick-action-btn">
+                <span class="icon">👤</span>
+                <span class="label">Edit Profile</span>
+            </a>
+            <a href="{{ url_for('core.notifications') }}" class="quick-action-btn">
+                <span class="icon">🔔</span>
+                <span class="label">Notifications</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Method Modal -->
+<div id="paymentModal" class="modal" style="display: none;">
+    <div class="modal-content"
+        style="max-width: 500px; margin: 10% auto; background: white; padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow-lg);">
+        <div class="modal-header"
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="margin: 0; font-size: 1.5rem; font-weight: 600;">💳 Select Payment Method</h3>
+            <button type="button" onclick="closePaymentModal()"
+                style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-500);">&times;</button>
+        </div>
+        <form id="paymentForm" method="POST" action="">
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 1rem; font-weight: 500; font-size: 0.95rem;">Choose your
+                    payment method:</label>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <label
+                        style="display: flex; align-items: center; padding: 1rem; border: 2px solid var(--gray-200); border-radius: var(--radius); cursor: pointer; transition: all 0.2s;"
+                        class="payment-option">
+                        <input type="radio" name="payment_method" value="Bank Transfer" required
+                            style="margin-right: 1rem; width: 20px; height: 20px; cursor: pointer;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 1rem;">🏦 Bank Transfer</div>
+                            <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 0.25rem;">Pay via bank
+                                account</div>
+                        </div>
+                    </label>
+                    <label
+                        style="display: flex; align-items: center; padding: 1rem; border: 2px solid var(--gray-200); border-radius: var(--radius); cursor: pointer; transition: all 0.2s;"
+                        class="payment-option">
+                        <input type="radio" name="payment_method" value="Easypaisa/Jazzcash" required
+                            style="margin-right: 1rem; width: 20px; height: 20px; cursor: pointer;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 1rem;">📱 Easypaisa/Jazzcash</div>
+                            <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 0.25rem;">Pay via mobile
+                                wallet</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+                <div style="font-size: 1.25rem; font-weight: 600;">Total: $<span id="modalAmount">0</span></div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="button" onclick="closePaymentModal()"
+                        class="btn btn-outline-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-success">Confirm Payment</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        backdrop-filter: blur(4px);
+    }
+
+    .payment-option:has(input:checked) {
+        border-color: var(--primary) !important;
+        background: var(--primary-light);
+    }
+
+    .payment-option:hover {
+        border-color: var(--primary);
+        transform: translateY(-2px);
+    }
+</style>
+
+<script>
+    function openPaymentModal(requestId, amount) {
+        document.getElementById('paymentModal').style.display = 'block';
+        document.getElementById('modalAmount').textContent = amount;
+        document.getElementById('paymentForm').action = `/pay/${requestId}`;
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePaymentModal() {
+        document.getElementById('paymentModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        document.getElementById('paymentForm').reset();
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('paymentModal')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            closePaymentModal();
+        }
+    });
+</script>
+{% endblock %}

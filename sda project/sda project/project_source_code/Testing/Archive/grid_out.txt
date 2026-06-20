@@ -1,0 +1,14 @@
+00:45:27.737 INFO [LoggingOptions.configureLogEncoding] - Using the system default encoding
+00:45:27.744 INFO [OpenTelemetryTracer.createTracer] - Using OpenTelemetry for tracing
+00:45:28.462 INFO [NodeOptions.getSessionFactories] - Detected 8 available processors
+00:45:28.466 INFO [NodeOptions.discoverDrivers] - Looking for existing drivers on the PATH.
+00:45:28.467 INFO [NodeOptions.discoverDrivers] - Add '--selenium-manager true' to the startup command to setup drivers automatically.
+00:45:29.380 WARN [SeleniumManager.lambda$runCommand$1] - Unable to discover proper IEDriverServer version in offline mode
+00:45:29.404 INFO [NodeOptions.report] - Adding Firefox for {"browserName": "firefox","platformName": "Windows 11"} 8 times
+00:45:29.405 INFO [NodeOptions.report] - Adding Chrome for {"browserName": "chrome","platformName": "Windows 11"} 8 times
+00:45:29.407 INFO [NodeOptions.report] - Adding Internet Explorer for {"browserName": "internet explorer","platformName": "Windows 11"} 1 times
+00:45:29.408 INFO [NodeOptions.report] - Adding Edge for {"browserName": "MicrosoftEdge","platformName": "Windows 11"} 8 times
+00:45:29.474 INFO [Node.<init>] - Binding additional locator mechanisms: relative
+00:45:29.492 INFO [GridModel.setAvailability] - Switching Node 7d9a599c-f575-4624-b6d4-c847109cd1ee (uri: http://192.168.142.1:4444) from DOWN to UP
+00:45:29.493 INFO [LocalDistributor.add] - Added node 7d9a599c-f575-4624-b6d4-c847109cd1ee at http://192.168.142.1:4444. Health check every 120s
+00:45:29.664 INFO [Standalone.execute] - Started Selenium Standalone 4.30.0 (revision 509c7f1): http://192.168.142.1:4444

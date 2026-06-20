@@ -1,0 +1,71 @@
+{
+  "_description": "Test user credentials for Phase 6 automation",
+  "_note": "These match the seed data from init_db.py",
+
+  "valid_users": {
+    "admin": {
+      "username": "admin",
+      "password": "password",
+      "role": "admin",
+      "expected_redirect": "/admin"
+    },
+    "doctor": {
+      "username": "doctor",
+      "password": "password",
+      "role": "doctor",
+      "expected_redirect": "/doctor"
+    },
+    "doctor_smith": {
+      "username": "dr_smith",
+      "password": "password",
+      "role": "doctor",
+      "expected_redirect": "/doctor"
+    },
+    "patient": {
+      "username": "patient",
+      "password": "password",
+      "role": "patient",
+      "expected_redirect": "/patient"
+    },
+    "patient_john": {
+      "username": "john_doe",
+      "password": "password",
+      "role": "patient",
+      "expected_redirect": "/patient"
+    },
+    "labtech": {
+      "username": "labtech",
+      "password": "password",
+      "role": "labtech",
+      "expected_redirect": "/lab"
+    }
+  },
+
+  "invalid_users": {
+    "wrong_password": {
+      "username": "admin",
+      "password": "wrong_password_123",
+      "expected_error": "Invalid username or password"
+    },
+    "nonexistent": {
+      "username": "user_does_not_exist_999",
+      "password": "anything",
+      "expected_error": "Invalid username or password"
+    },
+    "sql_injection": {
+      "username": "' OR '1'='1",
+      "password": "' OR '1'='1",
+      "expected_error": "Invalid username or password"
+    },
+    "blank": {
+      "username": "",
+      "password": "",
+      "expected_error": "Username and password are required"
+    },
+    "spaces_only": {
+      "username": "   ",
+      "password": "   ",
+      "expected_error": "Invalid username or password"
+    }
+  }
+}

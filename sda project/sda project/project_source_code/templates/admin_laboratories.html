@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Manage Laboratories - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('admin.dashboard') }}">Admin</a> / Laboratories
+    </nav>
+    <h1>🏥 Manage Laboratories</h1>
+    <p class="text-muted">Add and manage laboratory units and their capacity</p>
+</div>
+
+<div class="dashboard-grid-even">
+    <!-- Add Laboratory Form -->
+    <div class="card animate-slide-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon">➕</span>
+                Add New Laboratory
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.manage_laboratories') }}">
+                <div class="form-group">
+                    <label class="form-label">Laboratory Name</label>
+                    <input type="text" class="form-control" name="name" placeholder="e.g., Central Laboratory" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" class="form-control" name="location" placeholder="e.g., Building A, Floor 1"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Capacity (Max Concurrent Tests)</label>
+                    <input type="number" class="form-control" name="capacity" placeholder="50" value="50" min="1"
+                        max="500" required>
+                    <span class="form-text">Maximum number of tests that can be processed simultaneously</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Add Laboratory
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Capacity Overview -->
+    <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon">📊</span>
+                Capacity Overview
+            </h3>
+        </div>
+        <div class="card-body">
+            {% set total_capacity = laboratories|sum(attribute='capacity') %}
+            {% set total_load = laboratories|sum(attribute='current_load') %}
+            {% set overall_utilization = (total_load / total_capacity * 100) if total_capacity > 0 else 0 %}
+
+            <div class="stat-card primary mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Capacity</div>
+                        <div class="stat-value">{{ total_capacity }}</div>
+                    </div>
+                    <div class="stat-icon">🏥</div>
+                </div>
+            </div>
+
+            <div class="stat-card info mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Current Load</div>
+                        <div class="stat-value">{{ total_load }}</div>
+                    </div>
+                    <div class="stat-icon">🔬</div>
+                </div>
+            </div>
+
+            <div
+                class="stat-card {% if overall_utilization >= 80 %}danger{% elif overall_utilization >= 50 %}warning{% else %}success{% endif %}">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Overall Utilization</div>
+                        <div class="stat-value">{{ overall_utilization|round|int }}%</div>
+                    </div>
+                    <div class="stat-icon">📈</div>
+                </div>
+                <div class="capacity-bar mt-2">
+                    <div class="capacity-fill {% if overall_utilization >= 80 %}high{% elif overall_utilization >= 50 %}medium{% else %}low{% endif %}"
+                        style="width: {{ overall_utilization }}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Laboratories List -->
+<div class="card animate-slide-up" style="animation-delay: 0.2s;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">📋</span>
+            All Laboratories
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if laboratories %}
+        <div class="row">
+            {% for lab in laboratories %}
+            {% set utilization = (lab.current_load / lab.capacity * 100) if lab.capacity > 0 else 0 %}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h4 class="font-bold mb-0">{{ lab.name }}</h4>
+                        {% if utilization >= 80 %}
+                        <span class="badge badge-danger">High Load</span>
+                        {% elif utilization >= 50 %}
+                        <span class="badge badge-pending">Moderate</span>
+                        {% else %}
+                        <span class="badge badge-success">Available</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-muted mb-2" style="font-size: 0.9rem;">
+                        📍 {{ lab.location }}
+                    </p>
+
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted" style="font-size: 0.85rem;">Capacity</span>
+                        <span class="font-semibold">{{ lab.current_load }} / {{ lab.capacity }}</span>
+                    </div>
+
+                    <div class="capacity-bar mb-2">
+                        <div class="capacity-fill {% if utilization >= 80 %}high{% elif utilization >= 50 %}medium{% else %}low{% endif %}"
+                            style="width: {{ utilization }}%;"></div>
+                    </div>
+
+                    <div class="text-center">
+                        <span
+                            class="{% if utilization >= 80 %}text-danger{% elif utilization >= 50 %}text-warning{% else %}text-success{% endif %} font-bold">
+                            {{ utilization|round|int }}% Utilized
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🏥</div>
+            <h3>No Laboratories Added</h3>
+            <p>Add your first laboratory to start managing capacity.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary">
+        ← Back to Admin Dashboard
+    </a>
+</div>
+{% endblock %}

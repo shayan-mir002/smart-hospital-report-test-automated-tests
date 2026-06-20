@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% block title %}Smart Hospital Report Test Management System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" style="margin: -2.5rem -2rem 0; padding: 5rem 2rem;">
+    <div class="hero-content animate-fade-in">
+        <h1>🏥 Smart Hospital Report Test Management System</h1>
+        <p>A comprehensive digital solution for managing medical tests, reports, and healthcare workflows. Experience
+            seamless coordination between patients, doctors, and laboratory staff.</p>
+
+        {% if not current_user.is_authenticated %}
+        <div class="hero-buttons">
+            <a href="{{ url_for('core.register') }}" class="btn btn-white btn-lg">
+                Get Started
+            </a>
+            <a href="{{ url_for('core.login') }}" class="btn btn-outline-white btn-lg">
+                Sign In
+            </a>
+        </div>
+        {% else %}
+        <div class="hero-buttons">
+            <a href="{{ url_for('core.dashboard_redirect') }}" class="btn btn-white btn-lg">
+                Go to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section mt-5">
+    <div class="text-center mb-4">
+        <h2>Why Choose SHRTMS?</h2>
+        <p class="text-muted">Complete healthcare management at your fingertips</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card animate-slide-up">
+            <div class="feature-icon">
+                👨‍⚕️
+            </div>
+            <h3 class="feature-title">For Patients</h3>
+            <p class="feature-description">
+                Register online, track your prescribed tests, view billing details, and download test reports in PDF
+                format. Complete transparency in your healthcare journey.
+            </p>
+        </div>
+
+        <div class="feature-card animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="feature-icon" style="background: var(--secondary-light);">
+                🩺
+            </div>
+            <h3 class="feature-title">For Doctors</h3>
+            <p class="feature-description">
+                Search patients, prescribe medical tests, view completed reports, and digitally approve results. System
+                validates test availability before prescribing.
+            </p>
+        </div>
+
+        <div class="feature-card animate-slide-up" style="animation-delay: 0.2s;">
+            <div class="feature-icon" style="background: var(--success-light);">
+                🔬
+            </div>
+            <h3 class="feature-title">For Lab Technicians</h3>
+            <p class="feature-description">
+                View assigned tests, enter results with remarks, and generate professional test reports. Load-balanced
+                workload distribution across laboratories.
+            </p>
+        </div>
+
+        <div class="feature-card animate-slide-up" style="animation-delay: 0.3s;">
+            <div class="feature-icon" style="background: var(--warning-light);">
+                ⚙️
+            </div>
+            <h3 class="feature-title">For Administrators</h3>
+            <p class="feature-description">
+                Manage users, configure test types and pricing, monitor laboratory capacity, and track system-wide
+                activity with comprehensive dashboards.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="mt-5 mb-4">
+    <div class="stats-grid">
+        <div class="stat-card primary animate-scale-in">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Digital Processing</div>
+        </div>
+
+        <div class="stat-card success animate-scale-in" style="animation-delay: 0.1s;">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-value">24/7</div>
+            <div class="stat-label">Access Available</div>
+        </div>
+
+        <div class="stat-card secondary animate-scale-in" style="animation-delay: 0.2s;">
+            <div class="stat-icon">🔒</div>
+            <div class="stat-value">Secure</div>
+            <div class="stat-label">Role-Based Access</div>
+        </div>
+
+        <div class="stat-card info animate-scale-in" style="animation-delay: 0.3s;">
+            <div class="stat-icon">📄</div>
+            <div class="stat-value">PDF</div>
+            <div class="stat-label">Report Download</div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="card mt-4">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">🔄</span>
+            How It Works
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="progress-step completed">
+                    <div class="progress-step-icon">1</div>
+                    <div class="progress-step-label">Doctor Prescribes</div>
+                </div>
+                <div class="progress-step completed">
+                    <div class="progress-step-icon">2</div>
+                    <div class="progress-step-label">Patient Pays</div>
+                </div>
+                <div class="progress-step active">
+                    <div class="progress-step-icon">3</div>
+                    <div class="progress-step-label">Lab Processes</div>
+                </div>
+                <div class="progress-step">
+                    <div class="progress-step-icon">4</div>
+                    <div class="progress-step-label">Report Ready</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="text-center">
+                    <strong>Step 1</strong>
+                    <p class="text-muted mb-0">Doctor examines patient and prescribes necessary medical tests</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <strong>Step 2</strong>
+                    <p class="text-muted mb-0">Patient views billing and completes payment online</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <strong>Step 3</strong>
+                    <p class="text-muted mb-0">Lab technician performs test and enters results</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center">
+                    <strong>Step 4</strong>
+                    <p class="text-muted mb-0">Patient downloads PDF report from dashboard</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not current_user.is_authenticated %}
+<section class="card mt-4"
+    style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; border: none;">
+    <div class="text-center p-4">
+        <h2 style="color: white;">Ready to Get Started?</h2>
+        <p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">Join our digital healthcare platform today and
+            experience streamlined medical testing.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="{{ url_for('core.register') }}" class="btn btn-white">Create Account</a>
+            <a href="{{ url_for('core.login') }}" class="btn btn-outline-white">Sign In</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Footer Info -->
+<div class="text-center mt-4 text-muted">
+    <p class="mb-1">Smart Hospital Report Test Management System (SHRTMS)</p>
+    <p class="mb-0" style="font-size: 0.85rem;">University Final Year Project • Software Architecture & Design</p>
+</div>
+{% endblock %}

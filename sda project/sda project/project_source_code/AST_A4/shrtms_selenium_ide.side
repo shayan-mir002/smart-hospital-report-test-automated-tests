@@ -1,0 +1,180 @@
+{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "version": "2.0",
+  "name": "SHRTMS_AST4",
+  "url": "http://127.0.0.1:5000",
+  "tests": [{
+    "id": "t1-1111-2222-3333-444455556666",
+    "name": "Login_PatientSearch_CreateRequest",
+    "commands": [
+      {
+        "id": "c1-1111-1111-1111-111111111111",
+        "comment": "",
+        "command": "open",
+        "target": "/login",
+        "targets": [],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111112",
+        "comment": "",
+        "command": "setWindowSize",
+        "target": "1366x768",
+        "targets": [],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111113",
+        "comment": "",
+        "command": "type",
+        "target": "name=username",
+        "targets": [
+          ["name=username", "name"],
+          ["css=input[name='username']", "css"],
+          ["xpath=//input[@name='username']", "xpath"]
+        ],
+        "value": "doctor"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111114",
+        "comment": "",
+        "command": "type",
+        "target": "name=password",
+        "targets": [
+          ["name=password", "name"],
+          ["css=input[name='password']", "css"],
+          ["xpath=//input[@name='password']", "xpath"]
+        ],
+        "value": "password"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111115",
+        "comment": "",
+        "command": "click",
+        "target": "css=button[type='submit']",
+        "targets": [
+          ["css=button[type='submit']", "css"],
+          ["xpath=//button[@type='submit']", "xpath"],
+          ["tagName=button", "tag"]
+        ],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111116",
+        "comment": "",
+        "command": "waitForElementPresent",
+        "target": "xpath=//h1",
+        "targets": [
+          ["xpath=//h1", "xpath"],
+          ["tagName=h1", "tag"]
+        ],
+        "value": "5000"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111117",
+        "comment": "",
+        "command": "storeText",
+        "target": "css=body",
+        "targets": [
+          ["css=body", "css"],
+          ["tagName=body", "tag"]
+        ],
+        "value": "bodyText"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111118",
+        "comment": "",
+        "command": "echo",
+        "target": "${bodyText}",
+        "targets": [],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111119",
+        "comment": "",
+        "command": "open",
+        "target": "/doctor?search_query=patient",
+        "targets": [],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111120",
+        "comment": "",
+        "command": "waitForElementPresent",
+        "target": "css=[name='diagnosis']",
+        "targets": [
+          ["css=[name='diagnosis']", "css"],
+          ["name=diagnosis", "name"]
+        ],
+        "value": "5000"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111121",
+        "comment": "",
+        "command": "type",
+        "target": "name=diagnosis",
+        "targets": [
+          ["name=diagnosis", "name"],
+          ["css=textarea[name='diagnosis']", "css"]
+        ],
+        "value": "Routine checkup - CBC required"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111122",
+        "comment": "",
+        "command": "type",
+        "target": "name=treatment_notes",
+        "targets": [
+          ["name=treatment_notes", "name"],
+          ["css=textarea[name='treatment_notes']", "css"]
+        ],
+        "value": "Patient needs complete blood count analysis"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111123",
+        "comment": "",
+        "command": "click",
+        "target": "css=option:nth-child(1)",
+        "targets": [
+          ["css=option:nth-child(1)", "css"],
+          ["xpath=//select[@name='test_type_ids']/option[1]", "xpath"]
+        ],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111124",
+        "comment": "",
+        "command": "runScript",
+        "target": "document.querySelector('button[type=\"submit\"]').scrollIntoView({block: 'center'}); setTimeout(() => document.querySelector('button[type=\"submit\"]').click(), 300)",
+        "targets": [],
+        "value": ""
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111125",
+        "comment": "",
+        "command": "waitForElementPresent",
+        "target": "css=body",
+        "targets": [],
+        "value": "5000"
+      },
+      {
+        "id": "c1-1111-1111-1111-111111111126",
+        "comment": "",
+        "command": "echo",
+        "target": "Test execution completed - form submitted via JavaScript",
+        "targets": [],
+        "value": ""
+      }
+    ]
+  }],
+  "suites": [{
+    "id": "s1-aaaa-bbbb-cccc-ddddeeee0001",
+    "name": "SHRTMS Test Suite",
+    "persistSession": false,
+    "parallel": false,
+    "timeout": 30000,
+    "tests": ["t1-1111-2222-3333-444455556666"]
+  }],
+  "urls": ["http://127.0.0.1:5000/login", "http://127.0.0.1:5000/doctor"],
+  "plugins": []
+}

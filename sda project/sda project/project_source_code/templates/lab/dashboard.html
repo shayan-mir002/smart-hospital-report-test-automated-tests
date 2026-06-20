@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block title %}Lab Dashboard - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <h1>🔬 Lab Technician Dashboard</h1>
+    <p class="text-muted">Welcome, {{ current_user.username }} - Manage test processing and results</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <a href="{{ url_for('lab.pending_tests') }}" class="stat-link">
+        <div class="stat-card warning animate-scale-in">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ stats.pending_count }}</div>
+            <div class="stat-label">Pending Tests</div>
+            <div class="stat-trend">Click to view →</div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('lab.processing_tests') }}" class="stat-link">
+        <div class="stat-card info animate-scale-in" style="animation-delay: 0.1s;">
+            <div class="stat-icon">🔬</div>
+            <div class="stat-value">{{ stats.processing_count }}</div>
+            <div class="stat-label">Processing</div>
+            <div class="stat-trend">Click to view →</div>
+        </div>
+    </a>
+
+    <div class="stat-card success animate-scale-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ stats.completed_today }}</div>
+        <div class="stat-label">Completed Today</div>
+    </div>
+
+    <a href="{{ url_for('lab.test_history') }}" class="stat-link">
+        <div class="stat-card primary animate-scale-in" style="animation-delay: 0.3s;">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value">{{ stats.total_completed }}</div>
+            <div class="stat-label">Total Completed</div>
+            <div class="stat-trend">View history →</div>
+        </div>
+    </a>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions mb-4">
+    <a href="{{ url_for('lab.pending_tests') }}" class="quick-action-btn">
+        <span class="icon">📋</span>
+        <span class="label">View All Pending</span>
+    </a>
+    <a href="{{ url_for('lab.processing_tests') }}" class="quick-action-btn">
+        <span class="icon">🔬</span>
+        <span class="label">My Processing Tests</span>
+    </a>
+    <a href="{{ url_for('lab.test_history') }}" class="quick-action-btn">
+        <span class="icon">📜</span>
+        <span class="label">Test History</span>
+    </a>
+    <a href="{{ url_for('lab.doctor_requests') }}" class="quick-action-btn">
+        <span class="icon">📩</span>
+        <span class="label">Doctor Requests</span>
+    </a>
+</div>
+
+<div class="dashboard-grid-even">
+    <!-- Pending Tests (Ready for Assignment) -->
+    <div class="card animate-slide-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon" style="background: var(--warning-light); color: var(--warning);">⏳</span>
+                Pending Tests (Paid)
+            </h3>
+            <p class="card-subtitle">Ready for laboratory assignment</p>
+        </div>
+        <div class="card-body">
+            {% if pending_tests %}
+            <div class="test-list">
+                {% for test in pending_tests %}
+                <div class="test-card">
+                    <div class="test-card-header">
+                        <div>
+                            <h4 class="test-card-title">{{ test.test_type.name }}</h4>
+                            <div class="test-card-meta">
+                                <span>👤 {{ test.patient.username }}</span>
+                                <span>📅 {{ test.request_date.strftime('%d %b') }}</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-paid">💳 Paid</span>
+                    </div>
+                    <div class="test-card-actions">
+                        <form method="POST" action="{{ url_for('lab.assign_test', request_id=test.id) }}"
+                            class="d-flex gap-2 w-100">
+                            <select name="laboratory_id" class="form-control" required style="flex: 1;">
+                                <option value="">Select Lab...</option>
+                                {% for lab in laboratories %}
+                                <option value="{{ lab.id }}" {% if lab.current_load>= lab.capacity %}disabled{% endif
+                                    %}>
+                                    {{ lab.name }} ({{ lab.current_load }}/{{ lab.capacity }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Assign
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if pending_tests|length >= 5 %}
+            <div class="text-center mt-3">
+                <a href="{{ url_for('lab.pending_tests') }}" class="btn btn-outline-primary btn-sm">
+                    View All Pending Tests →
+                </a>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="empty-state" style="padding: 2rem;">
+                <div class="empty-state-icon">✨</div>
+                <h3>No Pending Tests</h3>
+                <p class="mb-0">All paid tests have been assigned to laboratories.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- My Processing Tests -->
+    <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon" style="background: var(--info-light); color: var(--info);">🔬</span>
+                My Processing Tests
+            </h3>
+            <p class="card-subtitle">Tests assigned to you for processing</p>
+        </div>
+        <div class="card-body">
+            {% if processing_tests %}
+            <div class="test-list">
+                {% for test in processing_tests %}
+                <div class="test-card">
+                    <div class="test-card-header">
+                        <div>
+                            <h4 class="test-card-title">{{ test.test_type.name }}</h4>
+                            <div class="test-card-meta">
+                                <span>👤 {{ test.patient.username }}</span>
+                                <span>🏥 {{ test.laboratory.name if test.laboratory else 'N/A' }}</span>
+                            </div>
+                        </div>
+                        <span class="badge badge-processing">🔬 Processing</span>
+                    </div>
+                    <div class="test-card-actions">
+                        <a href="{{ url_for('lab.enter_result', request_id=test.id) }}" class="btn btn-success btn-sm">
+                            ✏️ Enter Results
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding: 2rem;">
+                <div class="empty-state-icon">📋</div>
+                <h3>No Tests in Progress</h3>
+                <p class="mb-0">Assign pending tests to start processing.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Laboratory Capacity -->
+<div class="card animate-slide-up mt-3" style="animation-delay: 0.2s;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">🏥</span>
+            Laboratory Capacity
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for lab in laboratories %}
+            {% set utilization = (lab.current_load / lab.capacity * 100) if lab.capacity > 0 else 0 %}
+            <div class="col-md-4">
+                <div class="card" style="margin-bottom: 0;">
+                    <h4 class="font-semibold mb-1">{{ lab.name }}</h4>
+                    <p class="text-muted mb-2" style="font-size: 0.85rem;">📍 {{ lab.location }}</p>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-muted" style="font-size: 0.85rem;">Load: {{ lab.current_load }}/{{
+                            lab.capacity }}</span>
+                        <span
+                            class="font-bold {% if utilization >= 80 %}text-danger{% elif utilization >= 50 %}text-warning{% else %}text-success{% endif %}">
+                            {{ utilization|round|int }}%
+                        </span>
+                    </div>
+                    <div class="capacity-bar">
+                        <div class="capacity-fill {% if utilization >= 80 %}high{% elif utilization >= 50 %}medium{% else %}low{% endif %}"
+                            style="width: {{ utilization }}%;"></div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+{% if recent_completed %}
+<div class="card animate-slide-up mt-3" style="animation-delay: 0.3s;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon" style="background: var(--success-light); color: var(--success);">✅</span>
+            Recent Completed Tests
+        </h3>
+    </div>
+    <div class="card-body">
+        <div class="timeline">
+            {% for test in recent_completed %}
+            <div class="timeline-item">
+                <div class="timeline-date">{{ test.report_date.strftime('%d %b %Y, %H:%M') }}</div>
+                <div class="timeline-title">{{ test.test_type.name }}</div>
+                <div class="timeline-content">
+                    Patient: {{ test.patient.username }} •
+                    <a href="{{ url_for('lab.view_report', request_id=test.id) }}">View Report</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

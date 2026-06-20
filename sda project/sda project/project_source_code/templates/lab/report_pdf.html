@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Report #{{ test_request.id }} - Smart Hospital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #1f2937;
+            background: white;
+            padding: 20px;
+        }
+
+        .report-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .hospital-logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .hospital-name {
+            font-size: 28px;
+            color: #2563eb;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .hospital-tagline {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .report-title {
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .info-section h3 {
+            color: #2563eb;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dbeafe;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #6b7280;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        .results-section {
+            margin-bottom: 30px;
+        }
+
+        .results-section h3 {
+            color: #2563eb;
+            font-size: 16px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dbeafe;
+        }
+
+        .results-box {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-left: 4px solid #2563eb;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .results-box pre {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .remarks-section {
+            margin-bottom: 30px;
+        }
+
+        .remarks-box {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .signature-block {
+            text-align: center;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #1f2937;
+            width: 200px;
+            margin: 0 auto 10px;
+        }
+
+        .signature-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .signature-title {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .report-container {
+                border: none;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="report-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hospital-logo">🏥</div>
+            <div class="hospital-name">Smart Hospital</div>
+            <div class="hospital-tagline">Medical Laboratory Services | Quality Healthcare</div>
+        </div>
+
+        <!-- Report Title -->
+        <div class="report-title">
+            MEDICAL TEST REPORT
+        </div>
+
+        <!-- Info Grid -->
+        <div class="info-grid">
+            <div class="info-section">
+                <h3>Patient Information</h3>
+                <div class="info-row">
+                    <span class="info-label">Patient Name:</span>
+                    <span class="info-value">{{ test_request.patient.username }}</span>
+                </div>
+                {% if test_request.patient.age %}
+                <div class="info-row">
+                    <span class="info-label">Age:</span>
+                    <span class="info-value">{{ test_request.patient.age }} years</span>
+                </div>
+                {% endif %}
+                {% if test_request.patient.gender %}
+                <div class="info-row">
+                    <span class="info-label">Gender:</span>
+                    <span class="info-value">{{ test_request.patient.gender }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="info-section">
+                <h3>Report Details</h3>
+                <div class="info-row">
+                    <span class="info-label">Report ID:</span>
+                    <span class="info-value">#{{ test_request.id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Report Date:</span>
+                    <span class="info-value">{{ test_request.report_date.strftime('%B %d, %Y') if
+                        test_request.report_date else 'N/A' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status:</span>
+                    <span class="status-badge">COMPLETED</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Information -->
+        <div class="info-section" style="margin-bottom: 30px;">
+            <h3>Test Information</h3>
+            <div class="info-row">
+                <span class="info-label">Test Name:</span>
+                <span class="info-value">{{ test_request.test_type.name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Referring Doctor:</span>
+                <span class="info-value">Dr. {{ test_request.doctor.username }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Laboratory:</span>
+                <span class="info-value">{{ test_request.laboratory.name if test_request.laboratory else 'N/A' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Request Date:</span>
+                <span class="info-value">{{ test_request.request_date.strftime('%B %d, %Y') if test_request.request_date
+                    else 'N/A' }}</span>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-section">
+            <h3>Test Results</h3>
+            <div class="results-box">
+                <pre>{{ test_request.result or 'No results available' }}</pre>
+            </div>
+        </div>
+
+        <!-- Remarks -->
+        {% if test_request.remarks %}
+        <div class="remarks-section">
+            <h3>Remarks / Observations</h3>
+            <div class="remarks-box">
+                {{ test_request.remarks }}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Signatures -->
+        <div class="signature-section">
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-name">{{ test_request.lab_tech.username if test_request.lab_tech else 'Lab
+                    Technician' }}</div>
+                <div class="signature-title">Lab Technician</div>
+            </div>
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-name">Laboratory Supervisor</div>
+                <div class="signature-title">Verified By</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>This is a computer-generated report from Smart Hospital Report Test Management System.</p>
+            <p>Generated on: {{ test_request.report_date.strftime('%B %d, %Y at %H:%M') if test_request.report_date else
+                'N/A' }}</p>
+            <p style="margin-top: 10px;">© 2026 Smart Hospital. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto print when opened
+        // window.onload = function() { window.print(); }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Test History - Lab Dashboard{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header -->
+    <div class="page-header mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <nav class="breadcrumb-nav">
+                    <a href="{{ url_for('lab.dashboard') }}">Dashboard</a> /
+                    <span>Test History</span>
+                </nav>
+                <h1>📊 Test History</h1>
+                <p class="text-muted">View your completed and processed tests</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="filter-form">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-control">
+                            <option value="">All</option>
+                            <option value="Completed" {{ 'selected' if filters.status=='Completed' }}>Completed</option>
+                            <option value="Processing" {{ 'selected' if filters.status=='Processing' }}>Processing
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Test Type</label>
+                        <select name="test_type" class="form-control">
+                            <option value="">All Types</option>
+                            {% for tt in test_types %}
+                            <option value="{{ tt.id }}" {{ 'selected' if filters.test_type==tt.id|string }}>
+                                {{ tt.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">From Date</label>
+                        <input type="date" name="date_from" class="form-control" value="{{ filters.date_from }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">To Date</label>
+                        <input type="date" name="date_to" class="form-control" value="{{ filters.date_to }}">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2" style="margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">🔍 Filter</button>
+                        <a href="{{ url_for('lab.test_history') }}" class="btn btn-outline-primary">Clear</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Test History Table -->
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Test Records</h3>
+                <span class="badge badge-completed">{{ tests|length }} Records</span>
+            </div>
+        </div>
+
+        {% if tests %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Test Type</th>
+                        <th>Doctor</th>
+                        <th>Laboratory</th>
+                        <th>Status</th>
+                        <th>Completed Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in tests %}
+                    <tr>
+                        <td><strong>#{{ test.id }}</strong></td>
+                        <td>
+                            <div class="patient-info">
+                                <span class="patient-name">{{ test.patient.username }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="test-type-badge">{{ test.test_type.name }}</span>
+                        </td>
+                        <td>Dr. {{ test.doctor.username }}</td>
+                        <td>{{ test.laboratory.name if test.laboratory else 'N/A' }}</td>
+                        <td>
+                            <span class="badge badge-{{ test.status|lower }}">{{ test.status }}</span>
+                        </td>
+                        <td>
+                            {{ test.report_date.strftime('%b %d, %Y %H:%M') if test.report_date else 'In Progress' }}
+                        </td>
+                        <td>
+                            {% if test.status == 'Completed' %}
+                            <a href="{{ url_for('lab.view_report', request_id=test.id) }}"
+                                class="btn btn-sm btn-outline-primary">
+                                📄 View Report
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('lab.enter_result', request_id=test.id) }}"
+                                class="btn btn-sm btn-success">
+                                📝 Enter Results
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="card-body text-center py-5">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <h4>No Test Records Found</h4>
+                <p class="text-muted">No tests match your filter criteria</p>
+                <a href="{{ url_for('lab.test_history') }}" class="btn btn-outline-primary mt-2">
+                    Clear Filters
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

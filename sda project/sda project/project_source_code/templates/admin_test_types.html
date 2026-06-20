@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Manage Test Types - Smart Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header animate-fade-in">
+    <nav class="breadcrumb-nav">
+        <a href="{{ url_for('admin.dashboard') }}">Admin</a> / Test Types
+    </nav>
+    <h1>🧬 Manage Test Types</h1>
+    <p class="text-muted">Add, update, and manage medical test types and pricing</p>
+</div>
+
+<div class="dashboard-grid-even">
+    <!-- Add Test Type Form -->
+    <div class="card animate-slide-up">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon">➕</span>
+                Add New Test Type
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.manage_test_types') }}">
+                <input type="hidden" name="action" value="add">
+
+                <div class="form-group">
+                    <label class="form-label">Test Name</label>
+                    <input type="text" class="form-control" name="name" placeholder="e.g., Blood Test, MRI, CT Scan"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Cost ($)</label>
+                    <input type="number" class="form-control" name="cost" placeholder="100.00" step="0.01" min="0"
+                        required>
+                    <span class="form-text">Enter the cost in dollars</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Add Test Type
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card animate-slide-up" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <span class="card-title-icon">📊</span>
+                Test Statistics
+            </h3>
+        </div>
+        <div class="card-body">
+            {% set total_tests = test_types|length %}
+            {% set available_tests = test_types|selectattr('available', 'true')|list|length %}
+            {% set unavailable_tests = total_tests - available_tests %}
+
+            <div class="stat-card primary mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Test Types</div>
+                        <div class="stat-value">{{ total_tests }}</div>
+                    </div>
+                    <div class="stat-icon">🧪</div>
+                </div>
+            </div>
+
+            <div class="stat-card success mb-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Available</div>
+                        <div class="stat-value">{{ available_tests }}</div>
+                    </div>
+                    <div class="stat-icon">✅</div>
+                </div>
+            </div>
+
+            <div class="stat-card danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Unavailable</div>
+                        <div class="stat-value">{{ unavailable_tests }}</div>
+                    </div>
+                    <div class="stat-icon">❌</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Types List -->
+<div class="card animate-slide-up" style="animation-delay: 0.2s;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <span class="card-title-icon">📋</span>
+            All Test Types
+        </h3>
+    </div>
+    <div class="card-body">
+        {% if test_types %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Test Name</th>
+                        <th>Cost</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for test in test_types %}
+                    <tr>
+                        <td>#{{ test.id }}</td>
+                        <td>
+                            <strong>{{ test.name }}</strong>
+                        </td>
+                        <td>
+                            <span class="font-bold text-success">${{ test.cost }}</span>
+                        </td>
+                        <td>
+                            {% if test.available %}
+                            <span class="badge badge-success">✅ Available</span>
+                            {% else %}
+                            <span class="badge badge-danger">❌ Unavailable</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin.manage_test_types') }}" style="display: inline;">
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="test_id" value="{{ test.id }}">
+                                {% if test.available %}
+                                <button type="submit" class="btn btn-warning btn-sm">
+                                    🚫 Disable
+                                </button>
+                                {% else %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    ✅ Enable
+                                </button>
+                                {% endif %}
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">🧬</div>
+            <h3>No Test Types Added</h3>
+            <p>Add your first test type to start managing medical tests.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-primary">
+        ← Back to Admin Dashboard
+    </a>
+</div>
+{% endblock %}
